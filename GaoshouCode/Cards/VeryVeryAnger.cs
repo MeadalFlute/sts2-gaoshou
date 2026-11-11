@@ -6,7 +6,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using Gaoshou.Characters;
 using Gaoshou.Keywords;
-using Gaoshou.Powers;
 using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Keywords;
@@ -14,8 +13,8 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 生气气：技能（普通）。耗 1 能量 0 辉星（升级后能量 1->0）。
-// 恢复 2 点生命，获得 2 层临时力量。词条：风暴。消耗。
+// 生气气：技能（罕见）。耗 2 能量 0 辉星（升级只加回复量，不降价）。
+// 回复 3(5) 点生命，获得 1 层力量（普通力量，非临时）。词条：风暴。消耗。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class VeryVeryAnger : ModCardTemplate
 {
@@ -30,10 +29,10 @@ public sealed class VeryVeryAnger : ModCardTemplate
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/VeryVeryAnger.png");
 
-    // 悬浮释义：临时力量（能力）。
+    // 悬浮释义：力量（原生能力）—— 本卡实际给的是普通力量，不是临时力量。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
-        HoverTipFactory.FromPower<GaoshouTemporaryStrengthPower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
     ];
 
     // 词条：风暴（自定义，可悬停显示释义）+ 消耗（游戏原生词条）。
