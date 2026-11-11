@@ -26,5 +26,6 @@
   "GAOSHOU_RELIC_WHEELCHAIR.title": "轮椅",
   "GAOSHOU_RELIC_WHEELCHAIR.description": "每回合开始时，获得3{Stars:starIcons()}。\n你可以使用2{Stars:starIcons()}代替{Energy:energyIcons()}支付。",
   "GAOSHOU_RELIC_WHEELCHAIR.flavor": "自古以来，高手就是玩轮椅的。",
-  "GAOSHOU_RELIC_WHEELCHAIR.smartDescription": "每回合开始时，获得3{Stars:starIcons()}。\n你可以使用2{Stars:starIcons()}代替{Energy:energyIcons()}支付。"
+  "GAOSHOU_RELIC_WHEELCHAIR.smartDescription": "每回合开始时，获得3{Stars:starIcons()}。\n你可以使用2{Stars:starIcons()}代替{Energy:energyIcons()}支付。",
+  "SEA_GLASS.GAOSHOU_CHARACTER_GAOSHOU_CHARACTER.title": "宗师玻璃"
 }

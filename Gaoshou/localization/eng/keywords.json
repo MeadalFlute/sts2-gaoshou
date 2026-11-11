@@ -14,16 +14,5 @@
   "GAOSHOU_KEYWORD_TEMPORARY.title": "Temporary",
   "GAOSHOU_KEYWORD_TEMPORARY.description": "A card temporarily added during combat. Generated copies count even if a card with the same name is in your permanent deck.",
   "GAOSHOU_KEYWORD_HOARD.title": "Hoard",
-  "GAOSHOU_KEYWORD_HOARD.description": "At end of turn, retain up to n cards, then lose stacks equal to the number retained.",
-  "EXHAUST.title": "Exhaust",
-  "EXHAUST.description": "Removed from your deck until the end of combat.",
-  "INNATE.title": "Innate",
-  "INNATE.description": "Start each combat with this card in your hand.",
-  "ETHEREAL.title": "Ethereal",
-  "ETHEREAL.description": "If this card is in your hand at the end of your turn, it is exhausted.",
-  "RETAIN.title": "Retain",
-  "RETAIN.description": "This card stays in your hand at the end of your turn.",
-  "UNPLAYABLE.title": "Unplayable",
-  "UNPLAYABLE.description": "This card cannot be played.",
-  "SLY.title": "Sly"
+  "GAOSHOU_KEYWORD_HOARD.description": "At end of turn, retain up to n cards, then lose stacks equal to the number retained."
 }

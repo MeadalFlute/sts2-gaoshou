@@ -14,7 +14,7 @@ namespace Gaoshou.Cards;
 
 // 爆发：技能（普通）。耗 0 能量 1 辉星。
 // 流转（颜色与上一张牌完全不同）：获得 1(2) 点能量。
-// 奇迹（非回合开始抽牌进入手牌）：获得 1(2) 点辉星。
+// 奇迹（非回合开始抽牌进入手牌）：获得 2(3) 点辉星。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Burst : ModCardTemplate
 {
@@ -48,7 +48,7 @@ public sealed class Burst : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Energy("Energy", 1),
-        ModCardVars.Stars("Stars", 1),
+        ModCardVars.Stars("Stars", 2),
     ];
 
     public Burst() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -64,15 +64,15 @@ public sealed class Burst : ModCardTemplate
         if (GaoshouFlowTracker.IsFlowReady(this))
             await PlayerCmd.GainEnergy(DynamicVars.GetRequired<EnergyVar>("Energy").BaseValue, Owner);
 
-        // 奇迹：获得 1(2) 点辉星。
+        // 奇迹：获得 2(3) 点辉星。
         if (MiracleCounter.IsMiracleReady(this))
             await PlayerCmd.GainStars(DynamicVars.GetRequired<StarsVar>("Stars").BaseValue, Owner);
     }
 
     protected override void OnUpgrade()
     {
-        // 能量 1 -> 2、辉星 1 -> 2。
-        // 能量固定 1（不再升级）；辉星 1 -> 2。
+        // 能量 1 -> 2、辉星 2 -> 3。
+        DynamicVars.GetRequired<EnergyVar>("Energy").UpgradeValueBy(1);
         DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);
     }
 }

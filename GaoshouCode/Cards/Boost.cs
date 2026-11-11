@@ -14,6 +14,7 @@ namespace Gaoshou.Cards;
 
 // 气势：技能（普通）。耗 0 能量。获得 2(3) 点临时敏捷。
 // 词条：**奇巧**（2026-10-12 平衡调整追加；效果数值不变）。
+// 2026-10-20 平衡调整：追加「打出后获得 1 辉星」（固定值，不随升级变化）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Boost : ModCardTemplate
 {
@@ -44,6 +45,7 @@ public sealed class Boost : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Int("TemporaryDexterity", 2),
+        ModCardVars.Stars("Stars", 1),   // 2026-10-20：打出后获得 1 辉星（固定值，无升级项）
     ];
 
     public Boost() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -54,6 +56,9 @@ public sealed class Boost : ModCardTemplate
     {
         await GaoshouTemporaryDexterityPower.GrantAsync(choiceContext, Owner.Creature,
             DynamicVars.GetRequired<IntVar>("TemporaryDexterity").BaseValue, Owner.Creature, this);
+
+        // 2026-10-20：追加获得 1 辉星（固定值，不随升级变化）。
+        await PlayerCmd.GainStars(DynamicVars.GetRequired<StarsVar>("Stars").BaseValue, Owner);
     }
 
     protected override void OnUpgrade()

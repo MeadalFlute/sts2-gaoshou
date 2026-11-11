@@ -26,5 +26,6 @@
   "GAOSHOU_RELIC_WHEELCHAIR.title": "Wheelchair",
   "GAOSHOU_RELIC_WHEELCHAIR.description": "At the start of your turn, gain 3 {Stars:starIcons()}.\nYou may pay with 2 {Stars:starIcons()} instead of 1 {Energy:energyIcons()}.",
   "GAOSHOU_RELIC_WHEELCHAIR.flavor": "No combos. No math. Just roll.",
-  "GAOSHOU_RELIC_WHEELCHAIR.smartDescription": "At the start of your turn, gain 3 {Stars:starIcons()}.\nYou may pay with 2 {Stars:starIcons()} instead of 1 {Energy:energyIcons()}."
+  "GAOSHOU_RELIC_WHEELCHAIR.smartDescription": "At the start of your turn, gain 3 {Stars:starIcons()}.\nYou may pay with 2 {Stars:starIcons()} instead of 1 {Energy:energyIcons()}.",
+  "SEA_GLASS.GAOSHOU_CHARACTER_GAOSHOU_CHARACTER.title": "Master Glass"
 }
