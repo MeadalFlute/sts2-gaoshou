@@ -11,7 +11,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 三尖两刃枪：攻击（稀有）。耗 1 能量。对随机一名敌人造成 6(10) 点伤害；回响：打出后无条件回到手牌。词条：回响、幻影。
+// 三尖两刃枪：攻击（稀有）。耗 1 能量。对随机一名敌人造成 6(10) 点伤害；回响：打出后无条件回到手牌。词条：回响、幻影1。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
 {
@@ -36,6 +36,7 @@ public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(6m, ValueProp.Move),
+        ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
     public TriPointDoubleEdgedSpear() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -69,7 +70,7 @@ public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
         if (Keywords.Contains(GaoshouKeyword.Echo))
             await CardPileCmd.Add(this, PileType.Hand, CardPilePosition.Top, this, false);
 
-        // TODO(幻影): 加入一张费用-1、无幻影、带消耗的临时复制品（需要卡牌复制 API；暂未实现）。
+        // 幻影：复制品由 PhantomSingleton（Keywords\Phantom.cs）统一生成，数量取自 PhantomCount，无需在此实现。
     }
 
     protected override void OnUpgrade()

@@ -13,7 +13,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 折凳：攻击（无色衍生）。耗 1 能量 0 辉星。造成 4(6) 点伤害。幻影、消耗。
+// 折凳：攻击（无色衍生）。耗 1 能量 0 辉星。造成 4(6) 点伤害。词条：幻影1、消耗。
 [RegisterCard(typeof(TokenCardPool))]
 public sealed class FoldingStool : ModCardTemplate, Gaoshou.Keywords.IWasteCard
 {
@@ -37,6 +37,7 @@ public sealed class FoldingStool : ModCardTemplate, Gaoshou.Keywords.IWasteCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(4m, ValueProp.Move),
+        ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
     public FoldingStool() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)

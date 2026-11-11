@@ -39,7 +39,7 @@ public sealed class Mozambique : ModCardTemplate
         HoverTipFactory.FromPower<VulnerablePower>(),
     ];
 
-    // 幻影（自动追加词条行，复制品移除关键字后该行自动隐藏）。
+    // 幻影（数量由 PhantomCount 内联写进描述；幻影复制品把它归零后该行自动隐藏）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         GaoshouKeyword.Phantom,

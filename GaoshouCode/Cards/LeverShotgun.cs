@@ -12,7 +12,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 杠式霰弹枪：攻击（普通）。耗 2 能量。对所有敌人造成 10(16) 点伤害；流转（直接触发）：抽 2 张牌。
+// 杠式霰弹枪：攻击（普通）。耗 2 能量。对所有敌人造成 10(16) 点伤害；流转（直接触发）：抽 2 张牌。词条：流转、幻影1。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class LeverShotgun : ModCardTemplate
 {
@@ -40,6 +40,7 @@ public sealed class LeverShotgun : ModCardTemplate
     [
         ModCardVars.Int("Cards", 2),
         new DamageVar(10m, ValueProp.Move),
+        ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
     public LeverShotgun() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)

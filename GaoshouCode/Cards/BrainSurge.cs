@@ -18,7 +18,7 @@ namespace Gaoshou.Cards;
 
 // 脑力激荡（普通）：1 能量 0 星辉。
 // 丢弃 1 张牌，从弃牌堆选择 2 张牌加入手牌。
-// 词条：幻影、限制、消耗 —— 由 CanonicalKeywords 声明，游戏自动追加词条行（文案里不重复写）。
+// 词条：幻影1、限制、消耗 —— 限制/消耗由 CanonicalKeywords 声明后自动追加词条行；幻影数量用 PhantomCount 写进描述。
 // 升级：费用 1 -> 0。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class BrainSurge : ModCardTemplate
@@ -45,6 +45,7 @@ public sealed class BrainSurge : ModCardTemplate
     [
         ModCardVars.Int("DiscardCount", 1),   // 先弃几张
         ModCardVars.Int("PickCount", 2),      // 再从弃牌堆取几张
+        ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
     public BrainSurge() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)

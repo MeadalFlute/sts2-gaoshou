@@ -13,7 +13,7 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 混乱打击：攻击（普通）。耗 2 能量 0 辉星（升级后次数 4->5，伤害不变）。
-// 对随机敌人造成 4(5) 次 3 点伤害。词条：幻影。
+// 对随机敌人造成 4(5) 次 3 点伤害。词条：幻影1。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class ChaosStrike : ModCardTemplate
 {
@@ -30,7 +30,7 @@ public sealed class ChaosStrike : ModCardTemplate
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
 
-    // 词条：幻影（自定义词条）。
+    // 词条：幻影（自定义词条；数量由 PhantomCount 内联写进卡面描述）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         GaoshouKeyword.Phantom,
@@ -40,6 +40,7 @@ public sealed class ChaosStrike : ModCardTemplate
     [
         new DamageVar(3m, ValueProp.Move),
         ModCardVars.Int("Times", 4),
+        ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
     public ChaosStrike() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)

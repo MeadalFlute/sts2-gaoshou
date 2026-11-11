@@ -39,7 +39,7 @@ public sealed class SniperRifle : ModCardTemplate
         HoverTipFactory.FromPower<StrengthPower>(),
     ];
 
-    // 消耗；升级后追加幻影（在 OnUpgrade 里 AddKeyword，避免 IsUpgraded 惰性缓存问题）。
+    // 消耗；升级后追加幻影（在 OnUpgrade 里 AddKeyword，避免 IsUpgraded 惰性缓存问题；数量走 PhantomCount 0->1）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         CardKeyword.Retain,
@@ -72,6 +72,7 @@ public sealed class SniperRifle : ModCardTemplate
     [
         // 【2026-09-29 用户调整】第一行：获得 3 层临时力量（变量名与其它临时力量卡一致：TemporaryStrength）。
         ModCardVars.Int("TemporaryStrength", 3),
+        ModCardVars.Int("PhantomCount", 0),          // 幻影n：升级后 0->1，卡面才出现“幻影1”
         new CalculationBaseVar(0m),
         new ExtraDamageVar(1m),
         ModCardVars.Int("Multiplier", 3),
@@ -126,5 +127,6 @@ public sealed class SniperRifle : ModCardTemplate
     {
         // 升级后获得幻影（直接改实例词条）。
         AddKeyword(GaoshouKeyword.Phantom);
+        DynamicVars.GetRequired<IntVar>("PhantomCount").UpgradeValueBy(1);   // 0 -> 1（卡面出现“幻影1”）
     }
 }

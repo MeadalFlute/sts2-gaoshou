@@ -10,14 +10,16 @@ namespace Gaoshou.Keywords;
 // 本地化键为 card_keywords.GAOSHOU_KEYWORD_<STEM>.title/.description（见 localization/{zhs,eng}/card_keywords.json），
 // 悬停即可显示释义。词条机制由卡片 OnPlay / 自定义 Power 驱动（此处仅声明 + 显示）。
 // 约定（对齐 LexNinja2）：
-//  - None：词条以「[gold]词条[/gold]：效果文本」形式写进卡面描述（流转/增幅/奇迹/囤积），不再自动追加词条行，避免重复。
-//  - AfterCardDescription：词条作为独立行追加在描述末尾（幻影/风暴/回响/临时等无内联文本的词条）。
+//  - None：词条以「[gold]词条[/gold]…」形式写进卡面描述（流转/增幅/奇迹/囤积/幻影），不再自动追加词条行，避免重复。
+//    带数量的词条把数量一并内联写进描述（增幅n / 附赠n / 幻影n）。
+//  - 幻影行的卡面文字用 {PhantomCount.IntValue:cond:>0?…|} 包住：幻影复制品把 PhantomCount 归零后该行自动隐藏。
+//  - AfterCardDescription：词条作为独立行追加在描述末尾（风暴/回响/临时/限制等无内联文本的词条）。
 [RegisterOwnedCardKeyword(nameof(Flow), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.None, IncludeInCardHoverTip = true,
     IconPath = $"{Entry.ResPath}/images/keywords/flow_on.png")]
 [RegisterOwnedCardKeyword(nameof(Amplify), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.None, IncludeInCardHoverTip = true)]
 [RegisterOwnedCardKeyword(nameof(Miracle), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.None, IncludeInCardHoverTip = true,
     IconPath = $"{Entry.ResPath}/images/keywords/miracle_on.png")]
-[RegisterOwnedCardKeyword(nameof(Phantom), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.AfterCardDescription, IncludeInCardHoverTip = true)]
+[RegisterOwnedCardKeyword(nameof(Phantom), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.None, IncludeInCardHoverTip = true)]
 [RegisterOwnedCardKeyword(nameof(Storm), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.None, IncludeInCardHoverTip = true)]
 [RegisterOwnedCardKeyword(nameof(Echo), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.AfterCardDescription, IncludeInCardHoverTip = true)]
 [RegisterOwnedCardKeyword(nameof(Temporary), CardDescriptionPlacement = ModKeywordCardDescriptionPlacement.AfterCardDescription, IncludeInCardHoverTip = true)]
