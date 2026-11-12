@@ -18,6 +18,22 @@
 
 ## 待办（交接给开发 agent）
 
+- [x] **2026-11-13 已完成 0.113.0 适配**（游戏 public-beta 升到 `v0.113.0`）：
+      - 引用基线：`Directory.Build.props` 指 `sts2files\0.113.0\data_sts2_windows_x86_64`，
+        `Sts2RefLibVersion=0.113.0-beta`；`Gaoshou.csproj` 的 `STS2.RitsuLib` 包 = `0.6.11`。
+      - 单例基类：游戏删掉了 `MegaCrit.Sts2.Core.Models.SingletonModel`（改为 `RunModel`，**每局克隆**）。
+        mod 的 11 个 `[RegisterSingleton]` 统一改成 RitsuLib 的 `STS2RitsuLib.Models.HookedSingletonModel`：
+        规则类 `base(HookType.Combat)`，设置类 `base(HookType.None)`（该参数只在 0.111 生效，0.113 忽略）。
+      - **不要再手写 `ModHelper.SubscribeForCombatStateHooks`**：RitsuLib 0.6.11 的 `HookedSingletonRuntime`
+        会把注册的单例克隆挂进 `RunState.RunModels`，原生 Run/Combat 钩子直接到达实例；
+        手写订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象。
+      - **单例的实例字段必须在 `DeepCloneFields()` 里重建**（`MutableClone` = MemberwiseClone）：
+        `PhantomSingleton._prePlayEnchant` 已按此处理；以后新增实例状态要照做。
+      - 其他 API 迁移：`CardSelectCmd.PushSelector(sel)` →
+        `RunManager.Instance.CardSelectorStack.PushSelector(player, sel)`；
+        `CreatureCmd.LoseMaxHp(ctx, creature, amount, bool)` → 第 4 参改为 `CardModel? cardSource`（传 `this`）。
+      - 发布侧：`Gaoshou.json` 的 `min_game_version` = `0.113.0`；CI 的 `MIN_GAME_VERSION_BETA` 同步改 `0.113.0`；
+        `release` 分支（游戏正式版 0.107.1）本轮未动。
 - [x] **2026-10-22 已清理**：`eng/card_keywords.json`、`eng|zhs/keywords.json` 中
       `EXHAUST` / `INNATE` / `ETHEREAL` / `RETAIN` / `UNPLAYABLE` / `SLY` 的原生文案
       （`.title` + `.description`）已**全部删除**；zhs 侧同名 key 一并删除以保持 key 对齐。
