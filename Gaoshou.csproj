@@ -43,7 +43,7 @@
              （只有元数据没有 IL），它靠 IgnoresAccessChecksTo 让编译器/运行时可访问 internal，
              不需要也无法被 publicize。 -->
         <PackageReference Include="Krafs.Publicizer" Version="2.2.1" PrivateAssets="all" Condition="'$(UseSts2RefLib)' != 'true'"/>
-        <PackageReference Include="STS2.RitsuLib" Version="0.5.17" GeneratePathProperty="true"/>
+        <PackageReference Include="STS2.RitsuLib" Version="0.6.11" GeneratePathProperty="true"/>
     </ItemGroup>
 
     <ItemGroup Condition="'$(UseSts2RefLib)' != 'true'">

@@ -1,10 +1,11 @@
 <Project>
-  <!-- beta 分支固定引用：指向 sts2files 存档的 beta 数据目录，
-       使构建结果不依赖"用户当前装的是 beta 还是正式版"（2026-09-30 事故根因）。 -->
+  <!-- 各分支固定引用：指向 sts2files 下存档的对应游戏版本数据目录，
+       使构建结果不依赖"用户当前装的是 beta 还是正式版"（2026-09-30 事故根因）。
+       2026-11-13：public-beta 更新到 0.113.0，本机存档见 sts2files\0.113.0\（旧的 beta/ = 0.111.0、release/ = 0.107.1 保留）。 -->
   <PropertyGroup>
-    <Sts2DataDir>$(MSBuildThisFileDirectory)..\sts2files\beta\data_sts2_windows_x86_64</Sts2DataDir>
-    <!-- 无游戏环境（CI）时 Book.StS2.RefLib 的版本：main 分支 = 游戏 beta 0.111.0。
+    <Sts2DataDir>$(MSBuildThisFileDirectory)..\sts2files\0.113.0\data_sts2_windows_x86_64</Sts2DataDir>
+    <!-- 无游戏环境（CI）时 Book.StS2.RefLib 的版本：main 分支 = 游戏 public-beta 0.113.0。
          release 分支对应取值见 release 分支的同名文件（0.107.1）。 -->
-    <Sts2RefLibVersion Condition="'$(Sts2RefLibVersion)' == ''">0.111.0-beta</Sts2RefLibVersion>
+    <Sts2RefLibVersion Condition="'$(Sts2RefLibVersion)' == ''">0.113.0-beta</Sts2RefLibVersion>
   </PropertyGroup>
 </Project>
