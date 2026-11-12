@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Saves;
+using STS2RitsuLib.Models;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Settings;
@@ -13,11 +14,11 @@ namespace Gaoshou.Patches;
 // 解锁动作与游戏作弊台 unlock 命令同源：MarkCardAsSeen / MarkRelicAsSeen / CharacterStats.MaxAscension。
 // 注意：不动 MaxMultiplayerAscension（多人进阶为全角色通用，避免误伤新玩家）。
 [RegisterSingleton]
-public sealed class GaoshouUnlockSettings : SingletonModel
+public sealed class GaoshouUnlockSettings : HookedSingletonModel
 {
     public override bool ShouldReceiveCombatHooks => false;
 
-    public GaoshouUnlockSettings()
+    public GaoshouUnlockSettings() : base(HookedSingletonModel.HookType.None)
     {
         RitsuLibFramework.RegisterModSettings(
             Entry.ModId,

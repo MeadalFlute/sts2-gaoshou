@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Modding;
+using STS2RitsuLib.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 
 namespace Gaoshou.Keywords;
@@ -31,7 +31,7 @@ namespace Gaoshou.Keywords;
 /// 本文件全部是显式分支 + 纯字段查找，且整体 try/catch 兜底（绝不因为"附赠"把出牌/抽牌卡死）。
 /// </summary>
 [RegisterSingleton]
-public sealed class BonusDrawRule : SingletonModel
+public sealed class BonusDrawRule : HookedSingletonModel
 {
     /// <summary>附赠张数使用的动态变量名（全模组统一：<c>Bonus</c>，与「神秘」一致）。</summary>
     public const string AmountVarName = "Bonus";
@@ -39,14 +39,11 @@ public sealed class BonusDrawRule : SingletonModel
     /// <summary>带了附赠词条、但没写 <c>Bonus</c> 变量时的兜底张数。</summary>
     public const int DefaultAmount = 1;
 
-    public BonusDrawRule()
+    public BonusDrawRule() : base(HookedSingletonModel.HookType.Combat)
     {
-        ModHelper.SubscribeForCombatStateHooks(Id.Entry, CombatSubModels);
-    }
-
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
-    {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     public override bool ShouldReceiveCombatHooks => true;

@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Settings;
+using STS2RitsuLib.Models;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Visuals.Definition;
@@ -29,7 +30,7 @@ namespace Gaoshou.Patches;
 /// （不是构造时快照），所以改完设置后：新一场战斗 / 下一次进人物选择界面就会用新形象。
 /// </summary>
 [RegisterSingleton]
-public sealed class GaoshouVisualSettings : SingletonModel
+public sealed class GaoshouVisualSettings : HookedSingletonModel
 {
     public const string DataKey = "gaoshou_visual_settings";
 
@@ -1881,7 +1882,7 @@ public sealed class GaoshouVisualSettings : SingletonModel
     // 设置值缓存：AssetProfile 每次取值都会读到，不能每次都走数据存储反序列化。
     private static GaoshouVisualSettingsData? _cache;
 
-    public GaoshouVisualSettings()
+    public GaoshouVisualSettings() : base(HookedSingletonModel.HookType.None)
     {
         RegisterDataStore();
         MigrateLegacyVisualMode();

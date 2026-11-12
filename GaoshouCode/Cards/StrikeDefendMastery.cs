@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Runs;
 using Gaoshou.Characters;
 using Gaoshou.Keywords;
 using STS2RitsuLib.Cards.DynamicVars;
@@ -65,7 +66,8 @@ public sealed class StrikeDefendMastery : ModCardTemplate
         var rng = Owner.RunState.Rng.CombatCardGeneration;
 
         // 选牌交给 VakuuCardSelector（自动从左到右选满），避免中途弹出"选择一张牌"打断连播。
-        using (CardSelectCmd.PushSelector(new VakuuCardSelector()))
+        // 【0.113 适配】CardSelectCmd.PushSelector 已移除，改为 RunManager 的选牌栈按玩家压栈。
+        using (RunManager.Instance.CardSelectorStack.PushSelector(Owner, new VakuuCardSelector()))
         {
             for (var i = 0; i < times; i++)
             {

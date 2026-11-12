@@ -4,8 +4,8 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
+using STS2RitsuLib.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 
 namespace Gaoshou.Keywords;
@@ -16,7 +16,7 @@ namespace Gaoshou.Keywords;
 //  - 特例（2026-09-22 起）：本场战斗还没打出过牌时（即第一张牌）同样视为触发。
 //  - 供流转卡 OnPlay 条件、流转触发类能力（枪斗术/武学宗师/剑舞）以及手牌泛光（ShouldGlowGoldInternal）使用。
 [RegisterSingleton]
-public sealed class GaoshouFlowTracker : SingletonModel
+public sealed class GaoshouFlowTracker : HookedSingletonModel
 {
     public override bool ShouldReceiveCombatHooks => true;
 
@@ -43,14 +43,11 @@ public sealed class GaoshouFlowTracker : SingletonModel
         /* ColorlessBlack */ new() { GaoshouCardColor.Colorless, GaoshouCardColor.Black },
     ];
 
-    public GaoshouFlowTracker()
+    public GaoshouFlowTracker() : base(HookedSingletonModel.HookType.Combat)
     {
-        ModHelper.SubscribeForCombatStateHooks(base.Id.Entry, CombatSubModels);
-    }
-
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
-    {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     // 新战斗开始时清空记录（含卡引用），避免跨战斗串色与残留引用。

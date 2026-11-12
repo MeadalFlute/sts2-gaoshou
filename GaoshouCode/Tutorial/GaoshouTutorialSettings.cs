@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using STS2RitsuLib.Models;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Settings;
@@ -26,7 +27,7 @@ namespace Gaoshou.Tutorial;
 ///   * 设置页的「重置新手教程」清空记录 → 回到默认触发状态。
 /// </summary>
 [RegisterSingleton]
-public sealed class GaoshouTutorialSettings : SingletonModel
+public sealed class GaoshouTutorialSettings : HookedSingletonModel
 {
     public const string DataKey = "gaoshou_tutorial_settings";
     private const string DataFile = "settings.json";
@@ -45,7 +46,7 @@ public sealed class GaoshouTutorialSettings : SingletonModel
 
     public override bool ShouldReceiveCombatHooks => false;
 
-    public GaoshouTutorialSettings()
+    public GaoshouTutorialSettings() : base(HookedSingletonModel.HookType.None)
     {
         RegisterDataStore();
 

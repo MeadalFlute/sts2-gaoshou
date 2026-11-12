@@ -3,8 +3,8 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
+using STS2RitsuLib.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 
 namespace Gaoshou.Keywords;
@@ -17,21 +17,18 @@ namespace Gaoshou.Keywords;
 // 回合结束清空池子：保留/囤积带至下一轮的卡，下一轮重新成为"非回合初"。
 // 本场奇迹触发次数(_counts)按玩家分键，供速子长矛等读取。
 [RegisterSingleton]
-public sealed class MiracleCounter : SingletonModel
+public sealed class MiracleCounter : HookedSingletonModel
 {
     public override bool ShouldReceiveCombatHooks => true;
 
     private static readonly Dictionary<Player, int> _counts = new();
     private static readonly HashSet<CardModel> _turnStartDrawn = new();
 
-    public MiracleCounter()
+    public MiracleCounter() : base(HookedSingletonModel.HookType.Combat)
     {
-        ModHelper.SubscribeForCombatStateHooks(base.Id.Entry, CombatSubModels);
-    }
-
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
-    {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     public override Task BeforeCombatStart()

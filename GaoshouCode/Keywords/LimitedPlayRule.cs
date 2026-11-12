@@ -5,8 +5,8 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Modding;
 using Gaoshou.Powers;
+using STS2RitsuLib.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 using MegaCrit.Sts2.Core.Combat;
 
@@ -28,7 +28,7 @@ namespace Gaoshou.Keywords;
 /// 挂着它反而误导；<see cref="AfterSideTurnStart" /> 里的移除保留，用来清理旧存档遗留的实例）。
 /// </summary>
 [RegisterSingleton]
-public sealed class LimitedPlayRule : SingletonModel
+public sealed class LimitedPlayRule : HookedSingletonModel
 {
     /// <summary>
     /// 玩家 NetId → (写入时的回合号, 该回合已打出的限制牌 ID 集合)。
@@ -37,14 +37,11 @@ public sealed class LimitedPlayRule : SingletonModel
     /// </summary>
     private static readonly Dictionary<ulong, (int TurnNumber, HashSet<string> UsedIds)> State = new();
 
-    public LimitedPlayRule()
+    public LimitedPlayRule() : base(HookedSingletonModel.HookType.Combat)
     {
-        ModHelper.SubscribeForCombatStateHooks(Id.Entry, CombatSubModels);
-    }
-
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
-    {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     public override bool ShouldReceiveCombatHooks => true;

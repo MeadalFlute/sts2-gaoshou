@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
 using Gaoshou.Cards;
+using STS2RitsuLib.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 
 namespace Gaoshou.Keywords;
@@ -22,18 +22,15 @@ namespace Gaoshou.Keywords;
 /// 返回 false 即打不出（多人下同样生效：钩子走的是同步执行路径）。
 /// </summary>
 [RegisterSingleton]
-public sealed class HighNoonRule : SingletonModel
+public sealed class HighNoonRule : HookedSingletonModel
 {
     public override bool ShouldReceiveCombatHooks => true;
 
-    public HighNoonRule()
+    public HighNoonRule() : base(HookedSingletonModel.HookType.Combat)
     {
-        ModHelper.SubscribeForCombatStateHooks(Id.Entry, CombatSubModels);
-    }
-
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
-    {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType)

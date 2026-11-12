@@ -4,11 +4,11 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Runs;
 using STS2RitsuLib.Interop.AutoRegistration;
+using STS2RitsuLib.Models;
 
 namespace Gaoshou.Keywords;
 
@@ -18,21 +18,27 @@ namespace Gaoshou.Keywords;
 //   * 一次性附魔(活力/华彩等)本次打出才被消耗 → 复制品拿到"未触发"版；
 //   * 若附魔在打出前就已失效/用尽 → 快照仍是失效态，复制品不会被错误地重新附魔。
 [RegisterSingleton]
-public sealed class PhantomSingleton : SingletonModel
+public sealed class PhantomSingleton : HookedSingletonModel
 {
     // 卡牌实例 -> 本次打出前的附魔快照。
-    private readonly Dictionary<CardModel, EnchantmentModel> _prePlayEnchant = [];
+    // 不能 readonly：每局克隆（MemberwiseClone）会共享同一个字典，必须在这里换成新实例。
+    private Dictionary<CardModel, EnchantmentModel> _prePlayEnchant = [];
 
     public override bool ShouldReceiveCombatHooks => true;
 
-    public PhantomSingleton()
+    // 0.113：单例按局克隆，MemberwiseClone 会把字典引用一起浅拷贝过去，
+    // 这里给克隆体换一个新字典（否则跨局残留上一局的"打出前附魔快照"）。
+    protected override void DeepCloneFields()
     {
-        ModHelper.SubscribeForCombatStateHooks(base.Id.Entry, CombatSubModels);
+        base.DeepCloneFields();
+        _prePlayEnchant = [];
     }
 
-    private IEnumerable<AbstractModel> CombatSubModels(CombatState _)
+    public PhantomSingleton() : base(HookedSingletonModel.HookType.Combat)
     {
-        yield return this;
+        // 0.113：注册的单例由 RitsuLib 在每局克隆后挂进 RunState.RunModels，
+        // 原生 Run/Combat 钩子都能到达实例本身 —— 不再需要早先手动的 ModHelper 订阅
+        // （那套订阅是静态表、只认第一次构造出的实例，跨局会指向过期对象）。
     }
 
     // 新战斗开始时清空上一场的实例色记录。

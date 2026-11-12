@@ -4,6 +4,7 @@ using System.Linq;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Runs;
+using STS2RitsuLib.Models;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Settings;
@@ -24,7 +25,7 @@ namespace Gaoshou.Patches;
 /// 单人局 / 主机端的行为与加同步之前完全一致。
 /// </summary>
 [RegisterSingleton]
-public sealed class GaoshouEventSettings : SingletonModel
+public sealed class GaoshouEventSettings : HookedSingletonModel
 {
     public const string DataKey = "gaoshou_event_settings";
     private const string DataFile = "settings.json";
@@ -82,7 +83,7 @@ public sealed class GaoshouEventSettings : SingletonModel
         ("WelcomeToWongos", "WELCOME_TO_WONGOS", "欢迎来到旺购百货", "Welcome to Wongo's"),
     ];
 
-    public GaoshouEventSettings()
+    public GaoshouEventSettings() : base(HookedSingletonModel.HookType.None)
     {
         RegisterDataStore();
 
