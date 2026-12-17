@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 #  tag 约定：
 #     v1.4.0        -> release 分支（游戏正式版 0.107.1）  is_beta=false -> maxBranch=public
-#     v1.4.0-beta   -> main    分支（游戏 public-beta 0.113.0） is_beta=true  -> minBranch=public-beta
+#     v1.4.0-beta   -> main    分支（游戏 public-beta 0.115.0） is_beta=true  -> minBranch=public-beta
 #
 #  原理：Steam「创意工坊物品版本控制」允许同一条目存在多个版本，每个版本声明自己
 #        支持的游戏分支范围（minBranch/maxBranch）；玩家按自己当前分支自动拿到对应版本，
@@ -67,7 +67,7 @@ jobs:
         env:
           BETA_BRANCH: 'main'                 # beta 基线分支
           STABLE_BRANCH: 'release'            # 正式版基线分支
-          MIN_GAME_VERSION_BETA: '0.113.0'    # 与 main 分支的 Gaoshou.json 一致
+          MIN_GAME_VERSION_BETA: '0.115.0'    # 与 main 分支的 Gaoshou.json 一致
           MIN_GAME_VERSION_STABLE: '0.107.1'  # 与 release 分支的 Gaoshou.json 一致
         run: |
           set -euo pipefail

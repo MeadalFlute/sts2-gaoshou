@@ -2,6 +2,8 @@
     <Import Project=".\local.props" Condition="Exists('.\local.props')"/>
 
     <PropertyGroup>
+        <RitsuLibVersion>0.6.16</RitsuLibVersion>
+        <RitsuLibReferenceTarget>$(GaoshouGameVersion)</RitsuLibReferenceTarget>
         <TargetFramework>net9.0</TargetFramework>
         <LangVersion>13.0</LangVersion>
         <Nullable>enable</Nullable>
@@ -31,7 +33,7 @@
     <!-- ==== 无游戏环境下的引用兜底（CI / 新机器）====
          本机装了游戏：照旧用 $(Sts2DataDir) 下的真实程序集 + Krafs.Publicizer。
          没有游戏时：自动改用 NuGet 引用包 Book.StS2.RefLib，版本由【各分支】的
-         Directory.Build.props 指定（main/beta = 0.111.0-beta，release = 0.107.1）。
+         Directory.Build.props 指定。
          可用 -p:UseSts2RefLib=true|false 强制执行其中一条路。 -->
     <PropertyGroup>
         <UseSts2RefLib Condition="'$(UseSts2RefLib)' == '' and !Exists('$(Sts2DataDir)\sts2.dll')">true</UseSts2RefLib>
@@ -43,8 +45,12 @@
              （只有元数据没有 IL），它靠 IgnoresAccessChecksTo 让编译器/运行时可访问 internal，
              不需要也无法被 publicize。 -->
         <PackageReference Include="Krafs.Publicizer" Version="2.2.1" PrivateAssets="all" Condition="'$(UseSts2RefLib)' != 'true'"/>
-        <PackageReference Include="STS2.RitsuLib" Version="0.6.11" GeneratePathProperty="true"/>
+        <PackageReference Include="STS2.RitsuLib" Version="$(RitsuLibVersion)" GeneratePathProperty="true"
+                          Condition="'$(RitsuLibReferenceProps)' == ''"/>
     </ItemGroup>
+
+    <!-- 离线构建可引用已安装的 RitsuLib 分版本包。CI 默认仍用 NuGet。 -->
+    <Import Project="$(RitsuLibReferenceProps)" Condition="'$(RitsuLibReferenceProps)' != ''"/>
 
     <ItemGroup Condition="'$(UseSts2RefLib)' != 'true'">
         <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
@@ -97,7 +103,7 @@
     <Target Name="ValidateSts2RefLibVersion" BeforeTargets="ResolveAssemblyReferences"
             Condition="'$(UseSts2RefLib)' == 'true'">
         <Error Condition="'$(Sts2RefLibVersion)' == ''"
-               Text="UseSts2RefLib=true 但 Sts2RefLibVersion 为空。请在 Directory.Build.props 设置 Sts2RefLibVersion（beta=0.111.0-beta / release=0.107.1），或传 -p:Sts2RefLibVersion=...。" />
+               Text="UseSts2RefLib=true 但 Sts2RefLibVersion 为空。请在 Directory.Build.props 设置 Sts2RefLibVersion，或传 -p:Sts2RefLibVersion=...。" />
     </Target>
 
     <Target Name="CopyMod" AfterTargets="Build" Condition="'$(CopyModOnBuild)' != 'false'">

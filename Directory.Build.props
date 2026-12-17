@@ -1,11 +1,13 @@
 <Project>
-  <!-- 各分支固定引用：指向 sts2files 下存档的对应游戏版本数据目录，
-       使构建结果不依赖"用户当前装的是 beta 还是正式版"（2026-09-30 事故根因）。
-       2026-11-13：public-beta 更新到 0.113.0，本机存档见 sts2files\0.113.0\（旧的 beta/ = 0.111.0、release/ = 0.107.1 保留）。 -->
+  <!-- 固定 public-beta 的引用基线；本地 Build.ps1 在使用现装游戏前核对版本。 -->
   <PropertyGroup>
-    <Sts2DataDir>$(MSBuildThisFileDirectory)..\sts2files\0.113.0\data_sts2_windows_x86_64</Sts2DataDir>
-    <!-- 无游戏环境（CI）时 Book.StS2.RefLib 的版本：main 分支 = 游戏 public-beta 0.113.0。
-         release 分支对应取值见 release 分支的同名文件（0.107.1）。 -->
-    <Sts2RefLibVersion Condition="'$(Sts2RefLibVersion)' == ''">0.113.0-beta</Sts2RefLibVersion>
+    <!-- 2026-12-11：游戏自动更新到 v0.115.0（release_info.json / sts2.dll 均已是 0.115.0），
+         基线跟着抬一档，否则 Build.ps1 的版本核对会直接拒绝构建。
+         注意：RitsuLib 的 workshop compat 目录目前只到 0.114.0，所以构建会退回 NuGet 的
+         STS2.RitsuLib 0.6.16 引用（原本的默认路径），不影响产物。 -->
+    <GaoshouGameVersion>0.115.0</GaoshouGameVersion>
+    <GaoshouArchivedGameData>$(MSBuildThisFileDirectory)..\..\shared\game\versions\$(GaoshouGameVersion)\data_sts2_windows_x86_64</GaoshouArchivedGameData>
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == '' and Exists('$(GaoshouArchivedGameData)\sts2.dll')">$(GaoshouArchivedGameData)</Sts2DataDir>
+    <Sts2RefLibVersion Condition="'$(Sts2RefLibVersion)' == ''">$(GaoshouGameVersion)-beta</Sts2RefLibVersion>
   </PropertyGroup>
 </Project>
