@@ -79,6 +79,6 @@ public sealed class ExpiredDrink : ModCardTemplate, Gaoshou.Keywords.IWasteCard
     protected override void OnUpgrade()
     {
         // 辉星费用 1 -> 0（原版 API：CardModel.UpgradeStarCostBy，专门给 OnUpgrade 用；X 费牌不可用）。
-        UpgradeStarCostBy(-1);
+        UpgradeStarCostBy(-2);  // 1 -> -1（-1时才不显示辉星需求）
     }
 }

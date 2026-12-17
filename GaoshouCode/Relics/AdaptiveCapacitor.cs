@@ -14,6 +14,11 @@ namespace Gaoshou.Relics;
 
 // 自适应电容（普通）：回合结束时，若你剩余能量大于能量上限，能量上限 +1。
 // 实现：玩家回合开始时检查（上一回合结束时的剩余能量 == 当前开局能量）。
+//
+// ⚠️ 2026-12-06 核对过，**这是设计，不要改**：MaxEnergy 含本遗物自身加成，所以每触发一次，
+// 下一回合的开局能量与门槛同步 +1 —— 递增门槛是有意的。
+// 曾试过改成"跟不含加成的上限比"：那样玩家只要不花掉加成，每回合都会被判成溢出，
+// 完全不产能量也能每回合 +1（配合初始护符必触发），强度失控，已回退。
 [RegisterRelic(typeof(GaoshouRelicPool))]
 public sealed class AdaptiveCapacitor : ModRelicTemplate
 {

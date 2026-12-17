@@ -7,13 +7,15 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using Gaoshou.Characters;
 using Gaoshou.Keywords;
+using Gaoshou.Powers;
 using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 盾斧（先古）：攻击。耗 1 能量。对所有敌人造成 2 点伤害 4（5）次；获得 1（2）层缓冲。词条：保留。
+// 盾斧（先古）：攻击。耗 1 能量。对所有敌人造成 2 点伤害 4（5）次；本回合获得 1 层临时缓冲。词条：保留。
+// 【2026-12-04 平衡】缓冲改为「本回合临时」：由 GaoshouTemporaryBufferPower 承担（回合开始自动移除）。
 // 注册在角色卡池（先古卡也归属角色，百科同处“角色池 + 先古”，与原版/参照 LexNinja2 一致）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class ChargeBlade : ModCardTemplate
@@ -29,10 +31,10 @@ public sealed class ChargeBlade : ModCardTemplate
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/ChargeBlade.png");
 
-    // 悬浮释义：缓冲（游戏能力）。
+    // 悬浮释义：临时缓冲（本回合有效的缓冲）。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
-        HoverTipFactory.FromPower<BufferPower>(),
+        HoverTipFactory.FromPower<GaoshouTemporaryBufferPower>(),
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
@@ -60,8 +62,8 @@ public sealed class ChargeBlade : ModCardTemplate
             .TargetingAllOpponents(this.CombatState)
             .Execute(choiceContext);
 
-        // 获得 1（2）层缓冲。
-        await PowerCmd.Apply<BufferPower>(choiceContext, Owner.Creature,
+        // 本回合获得 1 层临时缓冲（回合开始自动移除，不跨回合）。
+        await PowerCmd.Apply<GaoshouTemporaryBufferPower>(choiceContext, Owner.Creature,
             DynamicVars.GetRequired<IntVar>("BufferGain").BaseValue, Owner.Creature, this);
     }
 

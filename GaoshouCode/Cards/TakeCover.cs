@@ -11,8 +11,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 寻找掩护：技能（普通）。耗 2 能量。获得 11(15) 层格挡；获得 1(2) 辉星。
+// 寻找掩护：技能（普通）。耗 2 能量。获得 9(12) 层格挡；获得 1(2) 辉星。
 // 【2026-10-05 时序调整】辉星由"下回合开始"改为**当回合立即**获得：蓝色防御牌不再与后续蓝牌抢同一库存星辉。
+// 【2026-12-10 削弱】格挡 11(15) -> 9(12)（升级增量 +4 -> +3）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class TakeCover : ModCardTemplate
 {
@@ -31,7 +32,7 @@ public sealed class TakeCover : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(11m, ValueProp.Move),
+        new BlockVar(9m, ValueProp.Move),
         ModCardVars.Stars("Stars", 1),
     ];
 
@@ -50,7 +51,7 @@ public sealed class TakeCover : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(4);   // 11 -> 15
+        DynamicVars.Block.UpgradeValueBy(3);   // 9 -> 12
         DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);   // 辉星 1 -> 2
     }
 }

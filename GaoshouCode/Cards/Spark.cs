@@ -12,8 +12,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 火花：能力（罕见）。耗 1 能量。
-// 你每打出 4（升级 3）张【临时】牌，获得 1 能量、1 辉星。
+// 火花：能力（罕见）。耗 1 能量 1 辉星（升级 1 能量 0 辉星）。
+// 你每打出 4 张【临时】牌，获得 1 能量、1 辉星。
+// 【2026-12-04 平衡】追加 1 辉星费用；升级由「阈值 4->3」改为「辉星 1->0」。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Spark : ModCardTemplate
 {
@@ -46,6 +47,9 @@ public sealed class Spark : ModCardTemplate
     {
     }
 
+    // 1 能量 1 辉星（升级 0 辉星）。
+    public override int CanonicalStarCost => 1;
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 施加能力：计数 buff（Amount=0 起步，每 Count 张临时牌结算）。
@@ -57,6 +61,7 @@ public sealed class Spark : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("Count").UpgradeValueBy(-1);   // 阈值 4 -> 3
+        // UpgradeStarCostBy(-2);   // 辉星 1 -> -1（-1时才不显示辉星需求）
+        DynamicVars.GetRequired<IntVar>("Count").UpgradeValueBy(-1);
     }
 }

@@ -12,8 +12,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 天使投资：技能（罕见）。耗 0 能量 2 辉星。获得 15(20) 格挡。固有。消耗。
-// 定位：一张"起手就有的保命牌"——固有保证首回合必在手，代价是 2 辉星与消耗（一次性的高格挡）。
+// 天使投资：技能（罕见）。耗 0 能量 1 辉星。获得 15(20) 格挡。固有。消耗。
+// 定位：一张"起手就有的保命牌"——固有保证首回合必在手，代价是辉星与消耗（一次性的高格挡）。
+// 【2026-12-04 平衡】辉星 2 -> 1。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class AngelInvestment : ModCardTemplate
 {
@@ -47,8 +48,8 @@ public sealed class AngelInvestment : ModCardTemplate
     {
     }
 
-    // 0 能量 2 辉星。
-    public override int CanonicalStarCost => 2;
+    // 0 能量 1 辉星。
+    public override int CanonicalStarCost => 1;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

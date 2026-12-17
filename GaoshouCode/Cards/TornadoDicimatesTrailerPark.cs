@@ -87,12 +87,13 @@ public sealed class TornadoDicimatesTrailerPark : ModCardTemplate
     /// <summary>
     /// 一次"可风暴"的打出：先执行主效果；若满足风暴条件，再额外打出一次主效果。
     /// 重放的那次不触发增幅、也不再次判定风暴（避免递归）。
+    /// 【2026-12-13】额外那一次先播重放动画（增幅的每次重放同样会经过这里 ⇒ 两次都有演出）。
     /// </summary>
     private async Task PlayStormableAsync(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await MainOnceAsync(choiceContext, cardPlay);
         if (StormActive())
-            await MainOnceAsync(choiceContext, cardPlay);
+            await this.ReplayWithAnimAsync(choiceContext, ctx => MainOnceAsync(ctx, cardPlay));
     }
 
     // 1 能量 1 辉星（无升级费用变化）。

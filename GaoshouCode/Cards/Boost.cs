@@ -12,9 +12,11 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 气势：技能（普通）。耗 0 能量。获得 2(3) 点临时敏捷。
-// 词条：**奇巧**（2026-10-12 平衡调整追加；效果数值不变）。
-// 2026-10-20 平衡调整：追加「打出后获得 1 辉星」（固定值，不随升级变化）。
+// 气势：技能（普通）。耗 0 能量。获得 2 点临时敏捷。升级后额外获得 1 辉星。
+// 词条：**奇巧**（Sly）。
+// 历史：2026-10-20 追加「打出后获得 1 辉星」；2026-12-09 削弱为 1（0）费、临时敏捷固定 2。
+// 【2026-12-15 平衡（1.4.24）】改回 0 费（升级不再降费）；辉星改为**仅升级获得 1 点**
+//   （未升级：0 费 / 2 临时敏捷；升级：0 费 / 2 临时敏捷 / 获得 1 辉星）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Boost : ModCardTemplate
 {
@@ -32,8 +34,7 @@ public sealed class Boost : ModCardTemplate
         HoverTipFactory.FromPower<GaoshouTemporaryDexterityPower>(),
     ];
 
-    // 奇巧（Sly）：2026-10-12 平衡调整 —— **只追加这个词条**，
-    // 0 费 / 获得 2(3) 点临时敏捷等其余效果一律不变 ✓（奇巧的行为由原版引擎处理，这里不用写任何逻辑）。
+    // 奇巧（Sly）：只追加这个词条（行为由原版引擎处理，这里不用写任何逻辑）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         CardKeyword.Sly,
@@ -45,7 +46,7 @@ public sealed class Boost : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Int("TemporaryDexterity", 2),
-        ModCardVars.Stars("Stars", 1),   // 2026-10-20：打出后获得 1 辉星（固定值，无升级项）
+        ModCardVars.Stars("Stars", 1),   // 升级后获得的 1 辉星（未升级不获得，卡面用 IfUpgraded 条件显示）
     ];
 
     public Boost() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -57,12 +58,13 @@ public sealed class Boost : ModCardTemplate
         await GaoshouTemporaryDexterityPower.GrantAsync(choiceContext, Owner.Creature,
             DynamicVars.GetRequired<IntVar>("TemporaryDexterity").BaseValue, Owner.Creature, this);
 
-        // 2026-10-20：追加获得 1 辉星（固定值，不随升级变化）。
-        await PlayerCmd.GainStars(DynamicVars.GetRequired<StarsVar>("Stars").BaseValue, Owner);
+        // 仅升级后：获得 1 辉星（固定值）。
+        if (IsUpgraded)
+            await PlayerCmd.GainStars(DynamicVars.GetRequired<StarsVar>("Stars").BaseValue, Owner);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("TemporaryDexterity").UpgradeValueBy(1);   // 2 -> 3
+        // 升级效果 = 追加「获得 1 辉星」（见 OnPlay）；费用保持 0、临时敏捷保持 2。
     }
 }

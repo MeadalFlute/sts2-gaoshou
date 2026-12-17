@@ -21,7 +21,7 @@ namespace Gaoshou.Cards;
 //   * 手牌里出现的"不同颜色种类数" <= 1 才可打出（正午自己不算：判定时它还在手牌里，要排除）。
 // 「颜色」在本仓库怎么表示：卡上有一个 public GaoshouCardColor CardColor 属性
 // （枚举见 Keywords/GaoshouCardColor.cs），统一通过 GaoshouFlowTracker.GetColor(card) 读取
-// （反射 + 类型缓存，幻影复制品优先用实例色，见 Keywords/GaoshouFlowTracker.cs:93-109）。
+// （优先读幻影覆盖和卡牌实例色）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class HighNoon : ModCardTemplate
 {

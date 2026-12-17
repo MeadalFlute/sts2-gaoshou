@@ -15,8 +15,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 没脑子拳：攻击（罕见）。耗 0 能量。对随机敌人造成 2 点伤害 3(4) 次；将 1 张眩晕加入你的弃牌堆。
+// 没脑子拳：攻击（罕见）。耗 0 能量。对随机敌人造成 2(3) 点伤害 3 次；将 1 张眩晕加入你的弃牌堆。
 // 风暴（能量、能量）：满足时重复打出一次。
+// 【2026-12-09 削弱】伤害 2 固定 + 次数 3(4) -> 伤害 2(3) + 次数固定 3（升级改为加伤害）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class FistOfStupid : ModCardTemplate
 {
@@ -60,10 +61,10 @@ public sealed class FistOfStupid : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 风暴（能量、能量）：打出一次主效果；当前能量>=2 时额外重放一次。
+        // 风暴（能量、能量）：打出一次主效果；当前能量>=2 时额外重放一次（带重放演出）。
         await PlayOnceAsync(choiceContext, cardPlay);
         if (Owner.PlayerCombatState!.Energy >= (int)DynamicVars.GetRequired<EnergyVar>("EnergyStorm").BaseValue)
-            await PlayOnceAsync(choiceContext, cardPlay);
+            await this.ReplayWithAnimAsync(choiceContext, ctx => PlayOnceAsync(ctx, cardPlay));
     }
 
     private async Task PlayOnceAsync(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -87,6 +88,6 @@ public sealed class FistOfStupid : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("Times").UpgradeValueBy(1);   // 次数 3 -> 4（伤害固定 2）   // 2 -> 3
+        DynamicVars.Damage.UpgradeValueBy(1);   // 伤害 2 -> 3（次数固定 3）
     }
 }

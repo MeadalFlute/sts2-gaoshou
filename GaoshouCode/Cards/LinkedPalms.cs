@@ -10,7 +10,8 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 连还手：技能。耗 1（升级后 0）能量 0 辉星。获得 1 能量、1 辉星。抽 1 张牌。固有、消耗。
+// 连还手：技能。耗 1 能量 0 辉星。获得 1 能量、2 辉星。抽 1（升级 2）张牌。固有、消耗。
+// 【2026-12-04 平衡】辉星 1 -> 2（基础值）；升级由「费用 1->0 + 辉星 1->2」改为「抽牌 1->2」。
 [RegisterCard(typeof(GaoshouCardPool))]
 [RegisterCharacterStarterCard(typeof(GaoshouCharacter), 1, Order = 40)]
 public sealed class LinkedPalms : ModCardTemplate
@@ -36,7 +37,7 @@ public sealed class LinkedPalms : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Energy("Energy", 1),
-        ModCardVars.Stars("Stars", 1),
+        ModCardVars.Stars("Stars", 2),
         ModCardVars.Int("Cards", 1),
     ];
 
@@ -54,7 +55,6 @@ public sealed class LinkedPalms : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);   // 1 能量 -> 0 能量
-        DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);   // 1 辉星 -> 2 辉星
+        DynamicVars.GetRequired<IntVar>("Cards").UpgradeValueBy(1);   // 抽 1 -> 2
     }
 }

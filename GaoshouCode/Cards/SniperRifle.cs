@@ -14,7 +14,8 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 狙击枪：技能（罕见）。耗 1 能量 0 辉星。
+// 狙击枪：攻击（罕见）。耗 1 能量 1 辉星。
+// 【2026-12-10 调整】卡牌类型由「技能」改为「攻击牌」。
 // 【2026-09-29 用户调整】**第一行新增**：获得 3 层临时力量（临时力量 = GaoshouTemporaryStrengthPower，
 //   经 GrantAsync 同时给等量 StrengthPower + 临时力量计数，回合结束回收 —— 与本 mod 其它"临时力量"卡一致）。
 // 第二行（原有，未动）：造成当前力量 3 倍的伤害。其余（消耗 / 升级后幻影 / 战斗内伤害预览）全部原样保留。
@@ -22,7 +23,7 @@ namespace Gaoshou.Cards;
 public sealed class SniperRifle : ModCardTemplate
 {
     private const int BaseEnergyCost = 1;
-    private const CardType CardKind = CardType.Skill;
+    private const CardType CardKind = CardType.Attack;
     private const CardRarity CardRarityValue = CardRarity.Uncommon;
     private const TargetType CardTarget = TargetType.AnyEnemy;
     private const bool ShowInCardLibrary = true;

@@ -11,7 +11,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 三尖两刃枪：攻击（稀有）。耗 1 能量。对随机一名敌人造成 6(10) 点伤害；回响：打出后无条件回到手牌。词条：回响、幻影1。
+// 三尖两刃枪：攻击（稀有）。耗 1 能量。对随机敌人造成 6(8) 点伤害；回响：打出后无条件回到手牌。词条：回响、幻影1。
+// 【2026-12-04 平衡】单体随机 -> 全体（伤害数值不变）。
+// 【2026-12-09 削弱】全体 -> 随机单体（回调）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
 {
@@ -67,7 +69,13 @@ public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
 
         // 回响：打出后无条件回到手牌（幻影复制品已移除该词条，故复制品不再回手）。
         // "无条件"= 打成伤害与否都回手（含没有合法目标的情况）。
-        if (Keywords.Contains(GaoshouKeyword.Echo))
+        // 【2026-12-16 修复】本牌会被引擎连续打出多次（分裂双身「额外出牌」/ 原版「重放」/ 百货战神给生成牌的重放）
+        //   时，OnPlay 会被逐次调用（cardPlay.PlayIndex 0..PlayCount-1）。原版在每次额外打出的**开头**先
+        //   `NCard.FindOnTable(card)` 再播 `AnimMultiCardPlay()`；若第一次打出就把牌塞回手牌，牌节点已离开
+        //   出牌区（被放进手牌 holder），第二次打出的重放动画就播在了手牌位置上（表现为"丢失重放动画"）。
+        //   ⇒ 回响只在本次出牌序列的**最后一次**（PlayIndex == PlayCount-1）才回手：中间的每一次打出牌都留在
+        //     出牌区，引擎照常找到节点播重放动画；单次打出（PlayCount==1）时行为与原来完全一致 ✓
+        if (Keywords.Contains(GaoshouKeyword.Echo) && cardPlay.PlayIndex >= cardPlay.PlayCount - 1)
             await CardPileCmd.Add(this, PileType.Hand, CardPilePosition.Top, this, false);
 
         // 幻影：复制品由 PhantomSingleton（Keywords\Phantom.cs）统一生成，数量取自 PhantomCount，无需在此实现。
@@ -75,6 +83,6 @@ public sealed class TriPointDoubleEdgedSpear : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(4);   // 6 -> 10
+        DynamicVars.Damage.UpgradeValueBy(2);   // 6 -> 8
     }
 }

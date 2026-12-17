@@ -45,6 +45,18 @@ internal static class KeywordTutorialPopup
     /// </summary>
     internal const int TipZIndex = 32;
 
+    /// <summary>
+    /// 教程弹窗（含说明气泡）要抬到的 z = <see cref="TipZIndex" /> + 1。
+    /// <para>
+    /// 2026-12-14 修：气泡原本在 <c>ZIndex 0</c>，而我们把 <c>%HoverTipsContainer</c> 抬到了 32 ⇒
+    /// 牌的悬浮提示**整层**压在教程说明之上。尤其是「卡牌预览」类提示（<c>NHoverTipSet</c> 的
+    /// <c>cardHoverTipContainer</c>，例如没脑子拳提示里的那张「眩晕」）——布局只避让文字提示列
+    /// （<c>textHoverTipContainer</c>），不知道旁边还有一整张预览卡 ⇒ 预览卡直接盖住教程正文。
+    /// 把弹窗抬到提示层之上后，说明气泡永远在最上层，不会再被提示/预览卡遮住。
+    /// </para>
+    /// </summary>
+    internal const int PopupZIndex = TipZIndex + 1;
+
     /// <summary>最多同时展示几条提示（牌的悬浮提示可能有很多条，全放会占满屏幕 ✗）。</summary>
     private const int MaxTips = 3;
 
@@ -66,6 +78,10 @@ internal static class KeywordTutorialPopup
             //    （本模组自己的教程面板传的是 false，那是因为它自己在 Start() 里调了 ShowBackstop() ✓；
             //      这里漏了 ⇒ 2026-10-11 实机"完全没有暗色遮罩" ✗）
             container.Add(popup);
+
+            // 弹窗（说明气泡）必须画在悬浮提示层之上：提示容器随后会被抬到 TipZIndex，
+            // 弹窗停在 0 的话，提示里的「卡牌预览」会把教程正文盖住（2026-12-14 截图实证）。
+            popup.ZIndex = PopupZIndex;
 
             // The vanilla scene has a fixed-position pointer for its original layout.
             if (popup.GetNodeOrNull<CanvasItem>("Arrow") is { } arrow)

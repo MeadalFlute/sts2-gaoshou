@@ -39,12 +39,16 @@ public sealed class GaoshouTemporaryDexterityPower : ModPowerTemplate
         if (amount <= 0)
             return;
 
-        // 遵循古道：持有该能力且辉星>=1 → 消耗 1 辉星，改为 +1 基础敏捷。
+        // 遵循古道：持有该能力 → 改为 +1 基础敏捷（不获得临时敏捷）。
+        // 【2026-12-10 增强】不再消耗辉星（原「且辉星>=1 / 消耗1辉星」的判定已停用，代码保留以便回调）。
         if (target.Player != null
             && target.Powers.OfType<OldWayPower>().FirstOrDefault() is { } oldWay
-            && target.Player.PlayerCombatState!.Stars >= oldWay.DynamicVars.GetRequired<IntVar>("StarCost").IntValue)
+            /* 原判定（已停用，勿删）：
+            && target.Player.PlayerCombatState!.Stars >= oldWay.DynamicVars.GetRequired<IntVar>("StarCost").IntValue
+            */)
         {
-            await PlayerCmd.LoseStars(oldWay.DynamicVars.GetRequired<IntVar>("StarCost").IntValue, target.Player);
+            // 原实现（已停用，勿删）：
+            // await PlayerCmd.LoseStars(oldWay.DynamicVars.GetRequired<IntVar>("StarCost").IntValue, target.Player);
             await PowerCmd.Apply<DexterityPower>(new ThrowingPlayerChoiceContext(), target,
                 oldWay.DynamicVars.GetRequired<IntVar>("GainAmount").BaseValue, applier, cardSource, true);
             return;

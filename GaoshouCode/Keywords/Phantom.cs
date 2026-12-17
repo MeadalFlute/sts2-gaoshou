@@ -99,7 +99,7 @@ public sealed class PhantomSingleton : HookedSingletonModel
             // 双色卡的幻影复制品：随机抽取一个主色（实例级登记，mana 颜色释义按此显示单色）。
             // 用多人同步的 RNG（RunState.Rng.CombatCardGeneration）——Random.Shared 是每机独立的本地 RNG，
             // 主机/客机执行同一动作时会抽到不同颜色 → 流转/颜色判定分歧。改用同步 RNG 保证两端一致。
-            if (card.GetType().GetProperty("CardColor")?.GetValue(card) is GaoshouCardColor srcColor)
+            if (GaoshouCardColors.TryGet(card, out var srcColor))
             {
                 var primaries = PhantomColorRegistry.GetPrimaries(srcColor);
                 PhantomColorRegistry.Assign(cardModel,

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -23,8 +22,6 @@ public sealed class GaoshouFlowTracker : HookedSingletonModel
     private static readonly Dictionary<ulong, CardModel> _currentCard = new();
 
     private static readonly Dictionary<ulong, GaoshouCardColor> _previousColor = new();
-
-    private static readonly Dictionary<Type, GaoshouCardColor> _colorCache = new();
 
     private static readonly HashSet<GaoshouCardColor>[] _baseColors =
     [
@@ -83,27 +80,8 @@ public sealed class GaoshouFlowTracker : HookedSingletonModel
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// 读取卡的 GaoshouCardColor：幻影复制品优先用实例级单色（杠式霰弹枪等双色卡幻影=随机单色，
-    /// 流转判定必须按实例颜色而非类型缓存）；否则按类型缓存反射结果；无该属性的卡视为无色。
-    /// </summary>
-    public static GaoshouCardColor GetColor(CardModel card)
-    {
-        if (PhantomColorRegistry.TryGet(card, out var assigned))
-            return assigned;
-
-        var type = card.GetType();
-        if (_colorCache.TryGetValue(type, out var cached))
-            return cached;
-
-        var color = GaoshouCardColor.Colorless;
-        var prop = type.GetProperty("CardColor", BindingFlags.Public | BindingFlags.Instance);
-        if (prop?.GetValue(card) is GaoshouCardColor value)
-            color = value;
-
-        _colorCache[type] = color;
-        return color;
-    }
+    public static GaoshouCardColor GetColor(CardModel card) =>
+        GaoshouCardColors.TryGet(card, out var color) ? color : GaoshouCardColor.Colorless;
 
     /// <summary>
     /// 本卡当前是否满足“流转”触发条件：带流转词条，且颜色与本玩家上一张打出牌完全不同。

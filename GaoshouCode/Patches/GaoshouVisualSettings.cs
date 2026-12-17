@@ -2021,6 +2021,36 @@ public sealed class GaoshouVisualSettings : HookedSingletonModel
                         presentation: ModSettingsChoicePresentation.Dropdown);
                 }),
             pageId: "gaoshou_visuals");
+
+        // ── 卡牌外观：目前只有「边框是否跟随卡牌颜色」一项 ──
+        // 独立成一页而不是塞进「角色形象」：那一页讲的是高手这个角色的立绘/背景，卡牌外观是另一类东西。
+        // 数据仍然写在同一个 GaoshouVisualSettingsData 里（同一个数据键），不额外开存档文件。
+        RitsuLibFramework.RegisterModSettings(
+            Entry.ModId,
+            page => page
+                .WithSortOrder(125)
+                .AsChildOf("gaoshou_main")
+                .WithTitle(T("卡牌外观", "Card Appearance"))
+                .WithDescription(T(
+                    "本模组卡牌的边框配色。",
+                    "How the frames of this mod's cards are colored."))
+                .AddSection("card_frame", section =>
+                {
+                    section.WithTitle(T("卡牌边框", "Card Frame"));
+                    section.AddParagraph(
+                        "card_frame_note",
+                        T(
+                            "本模组卡牌的边框默认跟随卡牌自己的颜色属性（红/蓝/紫/绿/双色）。\n" +
+                            "关闭后所有卡牌边框统一使用金色（主题色）。",
+                            "By default a mod card's frame takes the card's own color (red/blue/purple/green/dual).\n" +
+                            "When off, every frame uses the theme gold instead."));
+                    section.AddToggle(
+                        "card_frame_color",
+                        T("边框跟随卡牌颜色", "Frame follows card color"),
+                        CardFrameColorBinding(),
+                        T("关闭后统一使用金色（主题色）。", "When off, all frames use the theme gold."));
+                }),
+            pageId: "gaoshou_card_visuals");
     }
 
     // ---------------- 读取（给角色 AssetProfile 用） ----------------
@@ -2029,6 +2059,13 @@ public sealed class GaoshouVisualSettings : HookedSingletonModel
     public static bool UseStaticVisuals =>
         string.Equals(Current().VisualMode, ModeStatic, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(Current().VisualMode, ModeFrames, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 卡牌边框是否跟随卡牌的颜色属性（**默认开**）。关闭时所有本模组卡牌的边框统一用主题金
+    /// （见 <c>PortraitColorMotion.ThemeGold</c>），原版卡不受影响。
+    /// 读取点只有 <see cref="PortraitColorMotionPatch" />，每次卡牌刷新都会走 ⇒ 这里必须走缓存。
+    /// </summary>
+    public static bool CardFrameColorEnabled => Current().CardFrameColor;
 
     /// <summary>
     /// 是否使用 **PNG 帧序列**（受击 / 死亡 / 攻击 / 横扫）。false（纯静态图模式）时只播待机与死亡两张静态图，
@@ -2097,8 +2134,21 @@ public sealed class GaoshouVisualSettings : HookedSingletonModel
             Entry.Logger.Info(
                 $"[GaoshouVisualSettings] visuals = {Current().VisualMode}, select bg = {Current().SelectBg}, " +
                 $"anim set = {Current().AnimSet} (legacy = {UseLegacyAnimSet})");
+
+            // 「边框跟随卡牌颜色」是纯观感开关，改完必须**当场**重刷屏幕上已有的卡牌边框，
+            // 否则手牌/牌库里的卡会一直保持旧颜色（它们要等下一次 UpdatePortrait 才更新）。
+            // 只在值真的变了的时候刷：这个数据键也会被动画滑条写，拖动滑条不该触发整棵节点树遍历。
+            var frameColor = Current().CardFrameColor;
+            if (_lastCardFrameColor != frameColor)
+            {
+                _lastCardFrameColor = frameColor;
+                PortraitColorMotionPatch.RefreshAllCardFrames();
+            }
         };
     }
+
+    /// <summary>上一次见到的「边框跟随卡牌颜色」值，用来判断这次写入是否真的改了这个开关（null = 还没读过）。</summary>
+    private static bool? _lastCardFrameColor;
 
     /// <summary>
     /// 一次性迁移：老版本的形象来源只有 placeholder / static 两项，而当时的 static **本身就是**
@@ -2267,6 +2317,16 @@ public sealed class GaoshouVisualSettings : HookedSingletonModel
             static (data, value) => data.ComboSpeedScale = value);
     }
 
+    /// <summary>「边框跟随卡牌颜色」开关的绑定。见 <see cref="CardFrameColorEnabled" />。</summary>
+    private static IModSettingsValueBinding<bool> CardFrameColorBinding()
+    {
+        return ModSettingsBindings.Global<GaoshouVisualSettingsData, bool>(
+            Entry.ModId,
+            DataKey,
+            static data => data.CardFrameColor,
+            static (data, value) => data.CardFrameColor = value);
+    }
+
     private static ModSettingsText T(string zh, string en)
     {
         // 随游戏当前语言出文案：zhs 用中文，其余用英文。
@@ -2351,4 +2411,14 @@ public sealed class GaoshouVisualSettingsData
     /// 迁移过一次就置 true，之后玩家再主动选 legacy 才不会被改回去 ✓。
     /// </summary>
     public bool AnimSetDefaultMigrated { get; set; }
+
+    /// <summary>
+    /// 卡牌边框是否跟随卡牌的颜色属性，**默认 true**。
+    /// 关闭时所有本模组卡牌的边框统一用金色（主题色），原版卡不受影响。
+    /// 设置页：高手 → 卡牌外观 → 「边框跟随卡牌颜色」。
+    ///
+    /// 向后兼容：老配置文件里没有这个字段时反序列化不会碰它 ⇒ 保留初始化器的 true ✓
+    ///（即老玩家升级后自动拿到"开"的默认行为，与加开关之前完全一致）。
+    /// </summary>
+    public bool CardFrameColor { get; set; } = true;
 }

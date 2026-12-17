@@ -61,22 +61,24 @@ public sealed class VeryVeryAnger : ModCardTemplate
 
     // 风暴：重放 1。用 OnPlay 内部执行两次代替 BaseReplayCount——
     // 后者依赖 AfterCreated 设置，多人远端克隆不会执行会导致状态分歧。
+    // 【2026-12-16 修复】风暴额外那一次必须先播重放动画（PlayReplayAnimAsync）再结算——
+    //   此前这里直接内联重写了一遍效果，漏掉了 ReplayWithAnimAsync，导致本卡是唯一
+    //   触发风暴时没有重放动画的风暴牌（DualSMG / Impatient / FistOfStupid / Tornado 都走了助手）。
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 回复 3(5) 点生命。
-        await CreatureCmd.Heal(Owner.Creature, DynamicVars.GetRequired<IntVar>("HealGain").BaseValue);
+        await PlayOnceAsync(choiceContext);
 
-        // 获得 1 层力量（普通力量，非临时；层数由 StrengthPower 变量驱动）。
+        // 风暴（红红）：当前能量>=EnergyStorm 才重放（带重放演出）。
+        if (Owner.PlayerCombatState!.Energy >= (int)DynamicVars.GetRequired<EnergyVar>("EnergyStorm").BaseValue)
+            await this.ReplayWithAnimAsync(choiceContext, ctx => PlayOnceAsync(ctx));
+    }
+
+    // 单次打出效果：回复 3(5) 点生命 + 获得 1 层力量（普通力量，非临时；层数由 StrengthPower 变量驱动）。
+    private async Task PlayOnceAsync(PlayerChoiceContext choiceContext)
+    {
+        await CreatureCmd.Heal(Owner.Creature, DynamicVars.GetRequired<IntVar>("HealGain").BaseValue);
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature,
             DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
-
-        // 风暴（红红）：当前能量>=EnergyStorm 才重放。
-        if (Owner.PlayerCombatState!.Energy >= (int)DynamicVars.GetRequired<EnergyVar>("EnergyStorm").BaseValue)
-        {
-            await CreatureCmd.Heal(Owner.Creature, DynamicVars.GetRequired<IntVar>("HealGain").BaseValue);
-            await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature,
-                DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
-        }
     }
 
     protected override void OnUpgrade()

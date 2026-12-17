@@ -66,6 +66,6 @@ public sealed class TaiChi : ModCardTemplate
     {
         // 升级后费用 1/1 -> 0/0；保留"消耗"（不移除）。
         EnergyCost.UpgradeBy(-1);
-        UpgradeStarCostBy(-1);
+        UpgradeStarCostBy(-2);
     }
 }

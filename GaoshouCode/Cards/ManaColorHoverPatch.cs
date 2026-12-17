@@ -14,7 +14,7 @@ using STS2RitsuLib.Patching.Models;
 namespace Gaoshou.Cards;
 
 // 悬浮释义置顶添加 mana 颜色条（第一条）：
-// 形如"【图标】红：这是一张红色卡。"——拦截 ModCardTemplate.get_HoverTips 后置顶插入。
+// 形如"【图标】红：这是一张红色卡。"——在 CardModel.HoverTips 的结果前插入。
 public class ManaColorHoverPatch : IPatchMethod
 {
     public static string PatchId => "gaoshou_mana_color_hover";
@@ -42,7 +42,7 @@ public class ManaColorHoverPatch : IPatchMethod
 
     public static ModPatchTarget[] GetTargets() =>
     [
-        new(typeof(ModCardTemplate), "get_HoverTips"),
+        new(typeof(CardModel), nameof(CardModel.HoverTips), HarmonyLib.MethodType.Getter),
     ];
 
     public static IEnumerable<IHoverTip> Postfix(IEnumerable<IHoverTip> __result, AbstractModel __instance)
@@ -51,7 +51,7 @@ public class ManaColorHoverPatch : IPatchMethod
         //（实测症状：所有卡牌 hovertip 错位到屏幕左上角）⇒ 失败时原样返回原版结果 ✓
         try
         {
-            if (__instance is CardModel card
+            if (__instance is ModCardTemplate card
                 && card.Id?.Entry?.StartsWith("GAOSHOU_CARD") == true
                 && TryGetManaTip(card, out var manaTip))
             {
@@ -74,11 +74,7 @@ public class ManaColorHoverPatch : IPatchMethod
     private static bool TryGetManaTip(CardModel card, out IHoverTip tip)
     {
         tip = null!;
-        // 幻影复制品优先用实例级颜色（双色随机单色）。
-        GaoshouCardColor? color = PhantomColorRegistry.TryGet(card, out var assigned)
-            ? assigned
-            : card.GetType().GetProperty("CardColor")?.GetValue(card) as GaoshouCardColor?;
-        if (color is not GaoshouCardColor cc || !_manaKeys.TryGetValue(cc, out var key))
+        if (!GaoshouCardColors.TryGet(card, out var cc) || !_manaKeys.TryGetValue(cc, out var key))
             return false;
 
         var icon = _iconCache.GetOrAdd(cc.ToString(), k =>

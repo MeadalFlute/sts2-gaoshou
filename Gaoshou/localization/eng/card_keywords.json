@@ -1,14 +1,14 @@
 {
   "GAOSHOU_KEYWORD_FLOW.title": "Flow",
-  "GAOSHOU_KEYWORD_FLOW.description": "Triggers its extra effect if this card's color differs entirely from the last card played.",
+  "GAOSHOU_KEYWORD_FLOW.description": "If this card shares no color with the last card played, trigger its extra effect. The first card played in each combat also meets this condition.",
   "GAOSHOU_KEYWORD_AMPLIFY.title": "Kick n",
-  "GAOSHOU_KEYWORD_AMPLIFY.description": "Discard up to n cards; for each card discarded, play this card once more.",
+  "GAOSHOU_KEYWORD_AMPLIFY.description": "Discard up to n cards from your [gold]hand[/gold]. For each card discarded, resolve this card's effect one additional time.",
   "GAOSHOU_KEYWORD_MIRACLE.title": "Miracle",
-  "GAOSHOU_KEYWORD_MIRACLE.description": "Triggers its extra effect if this card was not auto drawn at the start of this turn.",
+  "GAOSHOU_KEYWORD_MIRACLE.description": "If this card was not automatically drawn at the start of this turn, trigger its extra effect.",
   "GAOSHOU_KEYWORD_PHANTOM.title": "Phantom n",
-  "GAOSHOU_KEYWORD_PHANTOM.description": "After playing, add n temporary copies to your hand with -1 Energy cost, no Phantom or Rebound, and Exhaust.",
-  "GAOSHOU_KEYWORD_STORM.title": "Storm",
-  "GAOSHOU_KEYWORD_STORM.description": "Storm (condition): After playing, if your current [gold]Energy[/gold]/[gold]Stars[/gold] meet the condition shown on the card, play it once more.",
+  "GAOSHOU_KEYWORD_PHANTOM.description": "After playing, add n copies to your [gold]hand[/gold]. The copies are monochromatic, cost {energyPrefix:energyIcons(1)} less, and have [gold]Exhaust[/gold].\nThe copies cannot create further copies and do not return to your hand after being played.",
+  "GAOSHOU_KEYWORD_STORM.title": "Storm (condition):",
+  "GAOSHOU_KEYWORD_STORM.description": "After playing, if your current {energyPrefix:energyIcons(1)}, [img]res://images/packed/sprite_fonts/star_icon.png[/img] meet the condition shown on the card, resolve this card's effect one additional time.",
   "GAOSHOU_KEYWORD_ECHO.title": "Rebound",
   "GAOSHOU_KEYWORD_ECHO.description": "Return this card to your hand after playing it.",
   "GAOSHOU_KEYWORD_TEMPORARY.title": "Temporary",
@@ -20,6 +20,6 @@
   "GAOSHOU_KEYWORD_VIRTUE.title": "Virtue",
   "GAOSHOU_KEYWORD_VIRTUE.description": "When played, gain 1 Energy and draw 1 card.",
   "GAOSHOU_KEYWORD_LIMITED.title": "Limited",
-  "GAOSHOU_KEYWORD_LIMITED.description": "Each turn you can only play 1 card of each Limited name.",
-  "GAOSHOU_KEYWORD_LIMITED.dialogue": "I can only play 1 card of each Limited name each turn."
+  "GAOSHOU_KEYWORD_LIMITED.description": "Each turn, you can only play 1 [gold]Limited[/gold] card.",
+  "GAOSHOU_KEYWORD_LIMITED.dialogue": "I can only play 1 Limited card each turn."
 }

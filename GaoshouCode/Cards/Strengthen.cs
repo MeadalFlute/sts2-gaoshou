@@ -16,7 +16,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 变强：技能（罕见）。耗 0 能量 2 辉星。
-// 获得 2(3) 层临时力量和临时敏捷。每次打出一次，这张牌在本场战斗中获得的增益加 2(3)。参考铁甲战士-暴走。
+// 获得 1 层临时力量和临时敏捷。每次打出一次，这张牌在本场战斗中提供的增益加 2(3)。参考铁甲战士-暴走。
+// 【2026-12-10 削弱】基础层数由 2(3) 固定为 1（升级不再抬高基础，只抬高每档增量 GainUp 2 -> 3）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Strengthen : ModCardTemplate
 {
@@ -40,9 +41,9 @@ public sealed class Strengthen : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        // ① 实时层数 CurrentGain：图鉴=基准2；战斗内 = 基准 + 累计 = GainUp×(N+1) → 2、4、6…
+        // ① 实时层数 CurrentGain：图鉴=基准1；战斗内 = 基准 + 累计 = 1 + GainUp×N → 1、3、5…
         // ② GainUp 2(3)：第二行"增益加"文本，diff 升级绿标。
-        new CalculationBaseVar(2m),
+        new CalculationBaseVar(1m),
         new CalculationExtraVar(1m),
         new CalculatedVar("CurrentGain").WithMultiplier(static (card, _) =>
             card.DynamicVars.GetRequired<IntVar>("GainUp").BaseValue * PlaysSoFar(card)),
@@ -77,7 +78,7 @@ public sealed class Strengthen : ModCardTemplate
     protected override void OnUpgrade()
     {
         DynamicVars.GetRequired<IntVar>("GainUp").UpgradeValueBy(1);        // 每次递增 2 -> 3
-        DynamicVars.CalculationBase.UpgradeValueBy(1);                      // 起始层 2 -> 3（图鉴基准与实际打出同步）
+        // 基础层数固定为 1，升级不再抬高（2026-12-10 削弱）。
     }
 
     private static int PlaysSoFar(CardModel card)

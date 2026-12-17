@@ -14,7 +14,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 遵循古道：能力（罕见）。耗 2 能量。固有。
-// 每当你将要获得临时力量、临时敏捷时：消耗 1 辉星，改为获得 1 层力量、敏捷。
+// 每当你将要获得临时力量、临时敏捷时：改为获得 1 层力量、敏捷。
+// 【2026-12-10 增强】不再消耗辉星（原「消耗 1 辉星」停用，代码在临时力/敏的 GrantAsync 里注释保留）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class OldWay : ModCardTemplate
 {
@@ -28,8 +29,12 @@ public sealed class OldWay : ModCardTemplate
 
         protected override IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar> CanonicalVars =>
     [
-        ModCardVars.Stars("Stars", 1),
+        // 【2026-12-10 停用】辉星消耗已取消；变量保留以便回调。
+        // ModCardVars.Stars("Stars", 1),
+        // 两条分支的数值恒等（OldWayPower.GainAmount），但描述里必须各引用自己的变量：
+        // 敏捷那条早先借用 {StrengthPower}，一旦两者将来分开调整，卡面就会写错数字。
         ModCardVars.Power<StrengthPower>(1),
+        ModCardVars.Power<DexterityPower>(1),
     ];
 
     // 悬浮释义：力量、敏捷（原版能力可达；临时力敏的模组类泛型在本文件解析失败，暂略）。

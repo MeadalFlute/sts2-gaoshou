@@ -118,16 +118,9 @@ public partial class Entry
             true,
             HarmonyLib.MethodType.Normal));
         // 高手卡牌悬浮释义置顶显示 mana 颜色条（第一条）。
-        patcher.RegisterPatch(new ModPatchInfo(
-            ManaColorHoverPatch.PatchId,
-            typeof(ModCardTemplate),
-            "get_HoverTips",
-            typeof(ManaColorHoverPatch),
-            false,
-            "mana color tip as first card hover tip",
-            null,
-            true,
-            HarmonyLib.MethodType.Normal));
+        patcher.RegisterPatch<ManaColorHoverPatch>();
+        // 高手卡牌悬浮释义末尾追加「风格」条目（数据在 cards 表的 {ENTRY}.style）。
+        patcher.RegisterPatch<CardStyleHoverPatch>();
         // 【幻影复制品单色分配：已撤下，2026-09-22】
         // 原来这里注册 PhantomCloneColorPatch（挂 CombatState.CloneCard），会给**所有**克隆出来的
         // 双色卡随机赋一个单色。但按设计只有「幻影」复制品才该取单色（由 PhantomSingleton 在触发
@@ -155,6 +148,16 @@ public partial class Entry
         patcher.RegisterPatch<EventArtOverlayPatch>();
         // 幻影副本按分配到的单色切换卡面（<类名>_R/_B/_P/_G.png，找不到就回落本体卡面）。
         patcher.RegisterPatch<PhantomPortraitPatch>();
+        // 攻击音效（素材来自《骰子浪游者》FMOD 库，转 Ogg 后以 .bytes 打进 PCK）。
+        // 【2026-12-11 改挂点】不再挂在 CardModel.OnPlayWrapper（那是"一次出牌一声"），
+        // 改挂 CreatureCmd.TriggerAnim —— 游戏每段命中都会在那里派发一次 "Attack"，
+        // 于是音效与**攻击动画同刻**、且**每段命中一声**（用户口径：每次攻击造成伤害时播放）。
+        // 类别也改成按动画风格判（GaoshouAttackStyle）：单体→出拳、AoE→挥刀、双持冲锋枪→连续射击。
+        patcher.RegisterPatch<VanillaAttackSfxGatePatch>();
+        // 关掉原版（储君占位）的角色攻击音效，否则会和上面的骰子音效叠在一起。只静音、不拦动画。
+        patcher.RegisterPatch<VanillaAttackSfxMutePatch>();
+        patcher.RegisterPatch<RuntimePortraitPatch>();
+        patcher.RegisterPatch<PortraitColorMotionPatch>();
         // 事件页「文本没变」时跳过进场动画：超级强化机这类翻页只换计数、文案一模一样的循环事件，
         // 原先每翻一页都要重播 0.5s 延迟 + 1s 淡入 + 1s 逐字（按钮还要再等 index*0.2s 才可点），非常拖沓。
         // 拆成两个类是因为 RitsuLib 按方法名取 "Prefix"，一个类只能对应一个目标方法。
@@ -184,6 +187,9 @@ public partial class Entry
         patcher.RegisterPatch<WastePreviewOwnerPatch>();
         patcher.RegisterPatch<WastePreviewWheelPatch>();
         patcher.RegisterPatch<WastePreviewPatch>();
+        // 悬浮提示过多（例如 RitsuLib「显示卡牌来源」多出一条）时原版会把提示折列并把整列甩到屏幕左侧外；
+        // 这里在 NHoverTipSet._Process 后置里改回单列并等比缩放贴合视口，再按卡牌位置重新摆放。
+        patcher.RegisterPatch<HoverTipOverflowPatch>();
         // AoE 横扫动画：在 AttackCommand.Execute 前缀里判定"这次打的是不是全体"，
         // 给视觉状态机在「横扫 / 挥拳」之间选路（**本模组补丁必须在这里显式注册，
         // 只写 IPatchMethod 类是不会被挂上的** —— 2026-09-24 就因为这个，横扫一次都没触发过）。

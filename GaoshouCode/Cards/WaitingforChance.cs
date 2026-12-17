@@ -11,7 +11,12 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 伺机待发：技能（普通）。耗 1 能量。下回合开始时获得 1 能量、1(2) 辉星、抽 2 张牌。消耗（升级后移除）。
+// 伺机待发：技能（罕见）。耗 1 能量。下回合开始时获得 1(2) 能量、1(2) 辉星、抽 2(3) 张牌。限制、消耗。
+//
+// 【2026-12-13 重做】升级效果由「移除消耗」改为「移除限制」：
+//   * 限制（LimitedPlayRule）现在改成**每回合全局 1 张**，升级后不受门控才有价值；
+//   * 消耗保留 ⇒ 升级版仍是"一次性爆发"，但不再占用当回合的限制额度；
+//   * 升级同时把三项数值各 +1（能量 1→2、辉星 1→2、抽牌 2→3），与卡面 1(2)/1(2)/2(3) 对齐。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class WaitingforChance : ModCardTemplate
 {
@@ -34,7 +39,7 @@ public sealed class WaitingforChance : ModCardTemplate
         ModCardVars.Stars("Stars", 1),
     ];
 
-    // 消耗：升级后移除。
+    // 限制 + 消耗：升级后**移除限制**（消耗保留）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         CardKeyword.Exhaust,
@@ -58,8 +63,10 @@ public sealed class WaitingforChance : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        // 升级移除"消耗"（直接改实例词条）。
-        RemoveKeyword(CardKeyword.Exhaust);
-        DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);
+        // 【2026-12-13 重做】升级改为移除「限制」（消耗保留），并把三项数值各 +1。
+        RemoveKeyword(GaoshouKeyword.Limited);
+        DynamicVars.GetRequired<EnergyVar>("Energy").UpgradeValueBy(1);    // 1 -> 2
+        DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);      // 1 -> 2
+        DynamicVars.GetRequired<IntVar>("Cards").UpgradeValueBy(1);        // 2 -> 3
     }
 }

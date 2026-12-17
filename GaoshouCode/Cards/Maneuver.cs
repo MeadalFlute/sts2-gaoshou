@@ -13,7 +13,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 腾挪：技能（罕见）。耗 0 能量 0 辉星。抽 4 张牌，将最少 2 张牌放回抽牌堆顶。消耗（升级后移除）。
+// 腾挪：技能（罕见）。耗 0 能量 0 辉星。抽 4 张牌，将最少 2 张牌放回抽牌堆顶。消耗、限制（升级后移除限制）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Maneuver : ModCardTemplate
 {
@@ -28,7 +28,7 @@ public sealed class Maneuver : ModCardTemplate
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/Maneuver.png");
 
-    // 消耗；升级后移除。
+    // 消耗、限制；升级后移除「限制」（消耗保留）。
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
         GaoshouKeyword.Limited,
@@ -71,7 +71,7 @@ public sealed class Maneuver : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        // 升级后移除"消耗"（直接改实例词条）。
-        RemoveKeyword(CardKeyword.Exhaust);
+        // 【2026-12-10 调整】升级由「移除消耗」改为「移除限制」（消耗保留）。
+        RemoveKeyword(GaoshouKeyword.Limited);
     }
 }

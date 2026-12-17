@@ -35,8 +35,17 @@ public sealed class Reload : ModCardTemplate
     {
         get
         {
-            var paired = FindPairedDualSmg();
-            return [paired != null ? HoverTipFactory.FromCard(paired) : HoverTipFactory.FromCard<DualSMG>()];
+            // 提示构建期间绝不能抛：一旦抛异常，整条 HoverTips 链会失效（表现为「悬停无提示」）。
+            try
+            {
+                var paired = FindPairedDualSmg();
+                return [paired != null ? HoverTipFactory.FromCard(paired) : HoverTipFactory.FromCard<DualSMG>()];
+            }
+            catch (Exception e)
+            {
+                Entry.Logger.Warn($"[Reload] hover tip fell back after an error: {e.Message}");
+                return [];
+            }
         }
     }
 

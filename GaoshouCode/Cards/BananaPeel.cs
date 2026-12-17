@@ -12,7 +12,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 妫ｆ瑨鏅ч惃顕嗙窗閹垛偓閼虫枻绱欓弮鐘哄鐞涘秶鏁撻敍澶堚偓鍌濃偓?1閿涘牆宕岀痪褍鎮?0閿涘鍏橀柌?0 閺勭喕绶ｉ妴鍌氼嚠閻╊喗鐖ｉ弬钘夊 3 鐏炲倹妲楁导銈冣偓鍌涚Х閼版ぜ鈧?
+// 香蕉皮：技能（衍生）。耗 1 能量。给予 3 层易伤。消耗。升级后费用 1 -> 0。
 [RegisterCard(typeof(TokenCardPool))]
 public sealed class BananaPeel : ModCardTemplate, Gaoshou.Keywords.IWasteCard
 {
@@ -32,24 +32,28 @@ public sealed class BananaPeel : ModCardTemplate, Gaoshou.Keywords.IWasteCard
         CardKeyword.Exhaust,
     ];
 
+    // 变量名必须与 cards.json 里的 {VulnerablePower:diff()} 一致；用 Power<> 还能顺带挂上易伤的悬浮释义。
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        ModCardVars.Int("Vulnerable", 3),
+        ModCardVars.Power<VulnerablePower>(3),
     ];
 
     public BananaPeel() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
     {
-        // 0 閺勭喕绶ｉ敍姘瑝鐟曞棗鍟?CanonicalStarCost閵?    
-        }
+        // 0 辉星：不覆写 CanonicalStarCost，保持默认的「无辉星费用」。
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
+        // Power<> 变量是 PowerVar<T>，不能按 IntVar 取（否则 GetRequired 抛 KeyNotFoundException，
+        // PlayCardAction 异常会让动作队列卡死）。同 SeeThrough / HeavyStrick 的写法。
         await PowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target,
-            DynamicVars.GetRequired<IntVar>("Vulnerable").BaseValue, Owner.Creature, this);
+            DynamicVars.GetRequired<PowerVar<VulnerablePower>>("VulnerablePower").BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);   // 閼充粙鍣?1 -> 0
+        EnergyCost.UpgradeBy(-1);   // 费用 1 -> 0
     }
 }

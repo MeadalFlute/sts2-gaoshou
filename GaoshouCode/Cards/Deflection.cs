@@ -14,8 +14,9 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 偏斜（交换后）：技能（罕见）。耗 0 能量 1 辉星。
-// 本回合结束时，你的格挡不会被移除（给予 1 层残影）。
-// 奇迹（非回合开始抽牌进入手牌）：重复打出这张牌 1(2) 次。
+// 获得 1(2) 层残影（本回合结束时，你的格挡不会被移除）。
+// 奇迹（非回合开始抽牌进入手牌）：额外结算 1 次。
+// 【2026-12-04 平衡】残影 1 -> 1(2)；奇迹由「额外打出 1(2) 次」改为「额外结算 1 次」。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Deflection : ModCardTemplate
 {
@@ -47,11 +48,10 @@ public sealed class Deflection : ModCardTemplate
 
     public override int CanonicalStarCost => 1;
 
-    // 残影 1 层；奇迹重复次数 1(2)。
+    // 残影 1(2) 层；奇迹额外结算 1 次（固定，不随升级变化）。
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Power<BlurPower>(1m),
-        ModCardVars.Int("Times", 1),
     ];
 
     public Deflection() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -60,22 +60,17 @@ public sealed class Deflection : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 本体 1 层；奇迹（非回合开始抽牌进手）额外打出 1(2) 次。
-        var repeats = 1 + (MiracleCounter.IsMiracleReady(this)
-            ? DynamicVars.GetRequired<IntVar>("Times").IntValue
-            : 0);
+        // 本体 1(2) 层；奇迹（非回合开始抽牌进手）额外结算 1 次。
+        var layers = DynamicVars["BlurPower"].BaseValue;
+        await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature, layers, Owner.Creature, this);
 
-        for (var i = 0; i < repeats; i++)
-        {
-            // 给予 1 层残影（下回合开始格挡不消失）。
-            await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature,
-                DynamicVars["BlurPower"].BaseValue, Owner.Creature, this);
-        }
+        if (MiracleCounter.IsMiracleReady(this))
+            await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature, layers, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        // 升级：奇迹重复 1 -> 2 次。
-        DynamicVars.GetRequired<IntVar>("Times").UpgradeValueBy(1);
+        // 升级：残影 1 -> 2 层。
+        DynamicVars["BlurPower"].UpgradeValueBy(1);
     }
 }

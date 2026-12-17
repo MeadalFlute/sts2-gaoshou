@@ -11,7 +11,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 枪盾：攻击。耗 1 能量 1 辉星。获得 6 格挡、造成 8 伤害。升级后：9 格挡、11 伤害。
+// 枪盾：攻击。耗 1 能量 1 辉星。获得 6 格挡、造成 7 伤害。升级后：8 格挡、9 伤害。
+// 【2026-12-11 平衡】原 6(9) 格挡 / 8(11) 伤害 -> 6(8) / 7(9)：升级收益由 +3/+3 收到 +2/+2，
+//   基础伤害降 1。它是起始牌、带保留，2 张在手时每回合稳定「挡 6 打 7」，前期偏强。
 [RegisterCard(typeof(GaoshouCardPool))]
 [RegisterCharacterStarterCard(typeof(GaoshouCharacter), 1, Order = 30)]
 [RegisterArchaicToothTranscendence(typeof(ChargeBlade))]   // 古老牙齿：把枪盾古化为盾斧
@@ -39,7 +41,7 @@ public sealed class SpearAndShield : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new BlockVar(6m, ValueProp.Move),
-        new DamageVar(8m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
     ];
 
     public SpearAndShield() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -62,7 +64,7 @@ public sealed class SpearAndShield : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(3m);           // 6 -> 9
-        DynamicVars.Damage.UpgradeValueBy(3m);          // 8 -> 11
+        DynamicVars.Block.UpgradeValueBy(2m);           // 6 -> 8
+        DynamicVars.Damage.UpgradeValueBy(2m);          // 7 -> 9
     }
 }

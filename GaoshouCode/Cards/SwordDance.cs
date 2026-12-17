@@ -13,7 +13,8 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 剑舞（先古）：能力。耗 3 能量（升级 2）。
-// 每当你触发【流转】或【风暴】效果时：抽 2 张牌，获得 1 能量。由尘封魔典获取（取代原"占位"）。
+// 每当你触发【流转】或【奇迹】效果时：抽 1 张牌，获得 1 能量。由尘封魔典获取（取代原"占位"）。
+// 【2026-12-13】触发条件从「流转」扩到「流转或奇迹」（奇迹判定见 SwordDancePower 的顺序陷阱注释）。
 // 注册在角色卡池（先古卡也归属角色，百科同处“角色池 + 先古”，与原版/参照 LexNinja2 一致）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class SwordDance : ModCardTemplate
@@ -29,10 +30,11 @@ public sealed class SwordDance : ModCardTemplate
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
 
-    // 悬浮释义：流转、风暴（自定义词条）。
+    // 悬浮释义：流转、奇迹、风暴（自定义词条）。
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
         HoverTipFactory.FromKeyword(GaoshouKeyword.Flow),
+        HoverTipFactory.FromKeyword(GaoshouKeyword.Miracle),
         HoverTipFactory.FromKeyword(GaoshouKeyword.Storm),
     ];
 

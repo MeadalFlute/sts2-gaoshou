@@ -16,10 +16,12 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 垃圾喷射器：攻击（衍生/Token）。耗 1 能量 0 辉星。消耗。
-// 效果：造成 7(11) 点伤害 {Times:diff()} 次（Times 默认 0 => 未指定次数时打出 0 次）；
+// 垃圾喷射器：攻击（衍生/Token）。耗 1（升级 0）能量 0 辉星。消耗。
+// 效果：造成 7 点伤害 {Times:diff()} 次（Times 默认 0 => 未指定次数时打出 0 次）；
 //       将 3 张随机「废品牌」加入你的弃牌堆；
-//       令"生成自己的那张「垃圾喷射器-装填」"回到你的手牌；消耗。
+//       令"生成自己的那张「垃圾喷射器-装填」"回到你的**弃牌堆**（随机位置）；消耗。
+// 【2026-12-04 平衡】装填回手 -> 回弃牌堆（随机位置）。
+// 【2026-12-09 重做】伤害 7(11) -> 固定 7，升级改为费用 1 -> 0。
 //
 // 次数与回手牌的传递：生成方是 Cards/RockItLauncherReload.cs（写 Times 与 PairId），
 // 本卡按 PairId 在**消耗牌堆**里找回那张装填 —— 与 Cards/Reload.cs:89-106（找 DualSMG）完全同一套写法。
@@ -103,7 +105,7 @@ public sealed class RockItLauncher : ModCardTemplate
             CardCmd.PreviewCardPileAdd(results);
         }
 
-        // 3) 让"生成自己的那张装填"回到手牌：按 PairId 在消耗牌堆里精确配对（同 Cards/Reload.cs:95-106）。
+        // 3) 让"生成自己的那张装填"回到**弃牌堆随机位置**：按 PairId 在消耗牌堆里精确配对（同 Cards/Reload.cs:95-106）。
         var pairId = (int)DynamicVars.GetRequired<IntVar>("PairId").BaseValue;
         if (pairId <= 0)
             return;   // 不是由装填生成的喷射器：无事发生。
@@ -115,11 +117,11 @@ public sealed class RockItLauncher : ModCardTemplate
             && (int)source.BaseValue == pairId);
 
         if (reload != null)
-            await CardPileCmd.Add(reload, PileType.Hand);
+            await CardPileCmd.Add(reload, PileType.Discard, CardPilePosition.Random, this, false);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(4);   // 7 -> 11
+        EnergyCost.UpgradeBy(-1);   // 1 -> 0（伤害固定 7）
     }
 }

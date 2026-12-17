@@ -12,8 +12,8 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 枪斗术：能力（稀有）。耗 1 能量 1 辉星。每当你触发【流转】后，获得 4 点格挡。虚无（升级后移除）。
-// 流转机制暂未实装，简化为"每当你打出带流转词条的牌后"触发。
+// 枪斗术：能力（罕见）。耗 1 能量 1 辉星。每当你触发【流转】后，获得 4（6） 点格挡。
+// 【2026-12-10 调整】颜色 红蓝混色 -> 蓝色单色。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class GunFu : ModCardTemplate
 {
@@ -23,7 +23,7 @@ public sealed class GunFu : ModCardTemplate
         HoverTipFactory.FromKeyword(GaoshouKeyword.Flow),
     ];
 
-    public GaoshouCardColor CardColor => GaoshouCardColor.RedBlue;
+    public GaoshouCardColor CardColor => GaoshouCardColor.Blue;
 
     private const int BaseEnergyCost = 1;
     private const CardType CardKind = CardType.Power;
@@ -59,6 +59,6 @@ public override CardAssetProfile AssetProfile => new(
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("BlockGain").UpgradeValueBy(1);   // 4 -> 5
+        DynamicVars.GetRequired<IntVar>("BlockGain").UpgradeValueBy(2);   // 4 -> 6
     }
 }

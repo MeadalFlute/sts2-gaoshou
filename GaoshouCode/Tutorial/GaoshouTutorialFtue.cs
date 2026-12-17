@@ -44,6 +44,9 @@ public readonly record struct GaoshouTutorialPage(
 /// </summary>
 public sealed partial class GaoshouTutorialFtue : NFtue
 {
+    // 教程进度由 GaoshouTutorialSettings 保存，玩家可以从模组设置重置。
+    protected override string? SeenOnShowId => null;
+
     // ---- 版式比例（相对整张底图）----
     // 便签内框（作者在 3920×2475 素材上量得）：右内边 x=3480、下内边 y=2020、左内边 x=510。
     // 按钮行/页码都从内框角上再让出一圈间隙（NavGapPixels，素材像素），

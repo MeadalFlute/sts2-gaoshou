@@ -51,9 +51,10 @@ public sealed class Impatient : ModCardTemplate
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CardPileCmd.Draw(choiceContext, DynamicVars.GetRequired<IntVar>("Cards").BaseValue, Owner);
-        // 风暴（3（2）星）：当前辉星>=StarsStorm 才重复抽 2 张。
+        // 风暴（3（2）星）：当前辉星>=StarsStorm 才重复抽 2 张（带重放演出）。
         if (Owner.PlayerCombatState!.Stars >= (int)DynamicVars.GetRequired<StarsVar>("StarsStorm").BaseValue)
-            await CardPileCmd.Draw(choiceContext, DynamicVars.GetRequired<IntVar>("Cards").BaseValue, Owner);
+            await this.ReplayWithAnimAsync(choiceContext,
+                ctx => CardPileCmd.Draw(ctx, DynamicVars.GetRequired<IntVar>("Cards").BaseValue, Owner));
     }
 
     protected override void OnUpgrade()

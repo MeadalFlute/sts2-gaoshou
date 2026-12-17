@@ -18,8 +18,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 分裂双身：技能（稀有）。耗 1 能量。在你打出下一张牌时，额外结算一次该牌（任意类型）。
-// 增幅 2(3)：弃置最多 2(3) 张牌，随后这张牌（能力附身）重放。
+// 分裂双身：技能（稀有）。耗 2(1) 能量。在你打出下一张牌时，额外结算一次该牌（任意类型）。
+// 增幅 1：弃置最多 1 张牌，随后这张牌（能力附身）重放。
+// 【2026-12-10 重做】额外结算的效果改为**跨回合保留**（不再于回合结束移除）；升级效果由「增幅 1->2」改为「费用 -1」。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class SplinterTwin : ModCardTemplate
 {
@@ -42,6 +43,8 @@ public sealed class SplinterTwin : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
+        // 「下 1 张牌」里的张数走变量：目前恒为 1，但按用户口径文案不写死数字。
+        ModCardVars.Int("NextCards", 1),
         ModCardVars.Int("AmplifyCount", 1),
     ];
 
@@ -65,11 +68,15 @@ public sealed class SplinterTwin : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("AmplifyCount").UpgradeValueBy(1);   // 2 -> 3
+        // 【2026-12-10 重做】升级改为费用 -1；增幅维持 1。
+        EnergyCost.UpgradeBy(-1);   // 2 -> 1
     }
 }
 
-// 分裂双身（能力）：下一张由装备者打出的牌额外结算一次（任意卡牌类型）；回合结束时移除。
+// 分裂双身（能力）：下一张由装备者打出的牌额外结算一次（任意卡牌类型）。
+// 【2026-12-10 重做】不再于回合结束时移除 —— 效果跨回合保留，直到被一次出牌消耗掉。
+// 【2026-12-14 文案同步】Buff 名字改为「额外出牌」（eng: Extra Play），
+//   描述改为「你打出的下{Amount}张牌额外结算一次。」—— 旧文案还写着"回合结束时移除"，已不成立。
 [RegisterPower]
 public sealed class SplinterTwinPower : ModPowerTemplate
 {
@@ -93,12 +100,12 @@ public sealed class SplinterTwinPower : ModPowerTemplate
         await PowerCmd.Decrement(this);
     }
 
-    // 回合结束后清空。
-    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side != Owner.Side || !participants.Contains(Owner))
-            return;
-        await PowerCmd.Remove(this);
-    }
+    // 原「回合结束时移除」已停用（2026-12-10 重做：效果跨回合保留），代码保留以便回调。
+    // public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
+    //     IEnumerable<Creature> participants)
+    // {
+    //     if (side != Owner.Side || !participants.Contains(Owner))
+    //         return;
+    //     await PowerCmd.Remove(this);
+    // }
 }

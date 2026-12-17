@@ -94,7 +94,7 @@ public sealed class TensionAndRelaxation : ModCardTemplate
 
     private static bool MatchesColor(CardModel c, GaoshouCardColor want)
     {
-        if (c.GetType().GetProperty("CardColor")?.GetValue(c) is not GaoshouCardColor cc)
+        if (!GaoshouCardColors.TryGet(c, out var cc))
             return false;
         return want switch
         {

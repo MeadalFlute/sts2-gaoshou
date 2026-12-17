@@ -15,10 +15,10 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 游行庆典：技能（稀有 / 多人游戏牌）。耗 1 能量 0 辉星。消耗。
+// 游行庆典：技能（稀有 / 多人游戏牌）。耗 1（升级 0）能量 0 辉星。消耗。
 //   从三张稀有牌中选一张，加入所有玩家的手牌，这些牌本回合可以免费打出。
 //   卡池 = 所有角色的稀有牌混合池（含高手自己，区别于「传说」的「其他角色」）。
-//   升级效果：展示前把三张选项升级（同原版 Splash / 本模组的「传说」）。
+//   【2026-12-09 重做】升级由「选项升级」改为「费用 1 -> 0」，选项不再升级。
 // 多人安全：选择由施放者在选择界面完成（CardSelectCmd 内部走 PlayerChoiceSynchronizer 同步）；
 //   其余玩家各拿一份克隆（CreateCloneForPlayer，参考原版 Outrage），施放者直接用被选中的实例（参考原版 Splash）；
 //   队友枚举与原版 Blade Symphony / Outrage 同款——GetTeammatesOf(含自己) 且只取存活的玩家生物。
@@ -99,15 +99,12 @@ public sealed class Parade : ModCardTemplate
         if (options.Count == 0)
             return null;
 
-        if (IsUpgraded)
-            foreach (CardModel option in options)
-                CardCmd.Upgrade(option);
-
         return await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, canSkip: true);
     }
 
     protected override void OnUpgrade()
     {
-        // 升级效果 = 展示前把三张选项升级（见 RollAndChoose），无需改数值。
+        // 升级：费用 1 -> 0（选项不再升级）。
+        EnergyCost.UpgradeBy(-1);
     }
 }

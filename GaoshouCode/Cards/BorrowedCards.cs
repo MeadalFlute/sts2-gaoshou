@@ -14,7 +14,13 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 借用之牌：技能（稀有）。耗 2 能量。选择手牌中至多 2(3) 张牌，将它们的一张复制品加入你的手牌。消耗。
+// 借用之牌：技能（稀有）。耗 2 能量。
+// 选择手牌中至多 2(3) 张牌，将它们的复制品各一张加入你的手牌；这些复制品在本场战斗耗能减少 1。消耗。
+//
+// 【2026-12-13 文案】描述里「耗能减少1{energyPrefix:energyIcons(1)}」的硬编码 1 去掉，
+//   改成变量 {Energy:energyIcons()}（= EnergyVar "Energy"，值 1）。代码也读同一个变量，
+//   以后调减免数值不用再改两处。
+// 【2026-12-10 重做】去掉「抽 3 张牌」；复制品改为**本场战斗耗能 -1**（EnergyCost.AddThisCombat(-1)，同幻影路径）。
 //
 // 【2026-10-05 回调】回到"**战斗内临时复制**"（2026-09-24 那版"永久进卡组 + 打出后永久离开卡组"已撤下）：
 //   * 复制品用 `CreateClone()` 生成**战斗实例**，再 `AddGeneratedCardToCombat(copy, PileType.Hand)` 入手
@@ -45,6 +51,9 @@ public sealed class BorrowedCards : ModCardTemplate
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         ModCardVars.Int("CopyCount", 2),
+        // 复制品的本场耗能减免。2026-12-13：由描述里的硬编码 "1" 提成变量
+        // （卡面写成 {Energy:energyIcons()}，与代码共用同一个数，改数值不用改两处）。
+        ModCardVars.Energy("Energy", 1),
     ];
 
     public BorrowedCards() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -63,6 +72,7 @@ public sealed class BorrowedCards : ModCardTemplate
         var selected = (await CardSelectCmd.FromHand(choiceContext, Owner, prefs, null, this)).ToList();
 
         // 每张选中的牌：生成一份**战斗内**复制品加入手牌（同幻影路径；复制品保持原费用/颜色/词条）。
+        var costReduction = DynamicVars.GetRequired<EnergyVar>("Energy").IntValue;
         foreach (var c in selected)
         {
             // 纯防御：选牌结果里已经被移出手牌的，不再复制（避免复制出幽灵牌）。
@@ -70,6 +80,8 @@ public sealed class BorrowedCards : ModCardTemplate
                 continue;
 
             var copy = c.CreateClone();
+            // 复制品在本场战斗耗能减少 costReduction（与幻影复制品同一写法；下限由引擎钳到 0）。
+            copy.EnergyCost.AddThisCombat(-costReduction);
             CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, Owner));
         }
     }

@@ -13,7 +13,12 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 架势：技能（罕见）。耗 1 能量 0 辉星。获得 2 层临时敏捷；下回合开始时获得 2(3) 辉星。
+// 架势：技能（罕见）。耗 1 能量。获得 2 点临时敏捷；获得 2 辉星；下回合获得 2(3) 辉星。
+// 历史：2026-12-04 辉星由「下回合获得」改为「立即获得」；2026-12-09 / 12-10 调整过升级增量。
+// 【2026-12-15 平衡（1.4.24）】改为「立即 2 辉星 + 下回合 2(3) 辉星」：
+//   * 立即获得的辉星固定 2（不再随升级变化）；
+//   * 下回合的辉星走原版 StarNextTurnPower，基础 2、升级 +1 -> 3；
+//   * 临时敏捷保持 2、费用保持 1。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Stance : ModCardTemplate
 {
@@ -36,7 +41,8 @@ public sealed class Stance : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        ModCardVars.Stars("Stars", 2),
+        ModCardVars.Stars("Stars", 2),               // 立即获得的 2 辉星（固定值，不随升级变化）
+        ModCardVars.Power<StarNextTurnPower>(2m),    // 下回合获得的 2(3) 辉星
         ModCardVars.Int("TempDexterity", 2),
     ];
 
@@ -50,13 +56,16 @@ public sealed class Stance : ModCardTemplate
         await GaoshouTemporaryDexterityPower.GrantAsync(choiceContext, Owner.Creature,
             DynamicVars.GetRequired<IntVar>("TempDexterity").BaseValue, Owner.Creature, this);
 
-        // 下回合开始时获得 2(3) 辉星（原生"下回合辉星"buff；数量由 Stars 变量驱动）。
-        var next = (int)DynamicVars.GetRequired<StarsVar>("Stars").BaseValue;
-        await PowerCmd.Apply<StarNextTurnPower>(choiceContext, Owner.Creature, next, Owner.Creature, this);
+        // 立即获得 2 辉星。
+        await PlayerCmd.GainStars(DynamicVars.GetRequired<StarsVar>("Stars").BaseValue, Owner);
+
+        // 下回合开始获得 2(3) 辉星（原版能力）。
+        await PowerCmd.Apply<StarNextTurnPower>(choiceContext, Owner.Creature,
+            DynamicVars["StarNextTurnPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);   // 下回合辉星 2 -> 3
+        DynamicVars["StarNextTurnPower"].UpgradeValueBy(1m);   // 下回合辉星 2 -> 3
     }
 }

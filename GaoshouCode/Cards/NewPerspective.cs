@@ -1,18 +1,15 @@
-using System.Linq;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.CardPools;
 using Gaoshou.Characters;
 using Gaoshou.Keywords;
-using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 新视野：技能（稀有）。耗 1 能量（升级 0）。交换你的抽牌堆和弃牌堆。
-// 奇迹（非回合开始抽牌进入手牌）：抽 3(4) 张牌。消耗。
+// 新视野：1 能量、0 辉星。升级后可以改为交换手牌和弃牌堆。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class NewPerspective : ModCardTemplate
 {
@@ -29,16 +26,8 @@ public sealed class NewPerspective : ModCardTemplate
 
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
-        GaoshouKeyword.Miracle,
         CardKeyword.Exhaust,
-    ];
-
-    // 奇迹就绪（非回合开始抽牌进入手牌）时泛橙光。
-    protected override bool ShouldGlowGoldInternal => MiracleCounter.IsMiracleGlowReady(this);
-
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-    [
-        ModCardVars.Int("Cards", 3),
+        GaoshouKeyword.Limited,
     ];
 
     public NewPerspective() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -47,23 +36,36 @@ public sealed class NewPerspective : ModCardTemplate
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 交换抽牌堆与弃牌堆（保留各自原有顺序；先移弃牌→抽牌，再移原抽牌→弃牌）。
-        var drawCards = PileType.Draw.GetPile(Owner)?.Cards.ToList() ?? [];
-        var discCards = PileType.Discard.GetPile(Owner)?.Cards.ToList() ?? [];
+        var source = PileType.Draw;
+        if (IsUpgraded)
+        {
+            // Knowledge Demon uses this same chooser. The list order is also the multiplayer choice index.
+            var combat = Owner.Creature.CombatState;
+            if (combat == null) return;
+            var draw = combat.CreateCard<PerspectiveDrawOption>(Owner);
+            var discard = combat.CreateCard<PerspectiveDiscardOption>(Owner);
+            var picked = await CardSelectCmd.FromChooseACardScreen(choiceContext, [draw, discard], Owner);
+            if (picked == discard) source = PileType.Discard;
+            else if (picked != draw) return;
+        }
 
-        foreach (var c in discCards)
-            await CardPileCmd.Add(c, PileType.Draw);
-        foreach (var c in drawCards)
-            await CardPileCmd.Add(c, PileType.Discard);
-
-        // 奇迹：非回合开始抽牌进入手牌 → 抽 3 张牌。
-        if (MiracleCounter.IsMiracleReady(this))
-            await CardPileCmd.Draw(choiceContext, DynamicVars.GetRequired<IntVar>("Cards").BaseValue, Owner);
-    }
-
-    protected override void OnUpgrade()
-    {
-        EnergyCost.UpgradeBy(-1);                                          // 1 -> 0
-        DynamicVars.GetRequired<IntVar>("Cards").UpgradeValueBy(1);        // 奇迹抽牌 3 -> 4
+        var hand = PileType.Hand.GetPile(Owner).Cards.Where(card => card != this).ToArray();
+        // Keep excess cards in their original pile. CardPileCmd would otherwise send them to discard.
+        var incoming = source.GetPile(Owner).Cards.Take(CardPile.MaxCardsInHand).ToArray();
+        if (hand.Length > 0) await CardPileCmd.Add(hand, source, CardPilePosition.Bottom);
+        if (incoming.Length > 0) await CardPileCmd.Add(incoming, PileType.Hand, CardPilePosition.Bottom);
     }
 }
+
+public abstract class PerspectiveOption() : ModCardTemplate(-1, CardType.Skill, CardRarity.Token, TargetType.None, false)
+{
+    public override bool CanBeGeneratedInCombat => false;
+    public override int MaxUpgradeLevel => 0;
+    public override CardAssetProfile AssetProfile => new(PortraitPath: $"{Entry.ResPath}/images/cards/NewPerspective.png");
+}
+
+[RegisterCard(typeof(TokenCardPool))]
+public sealed class PerspectiveDrawOption : PerspectiveOption;
+
+[RegisterCard(typeof(TokenCardPool))]
+public sealed class PerspectiveDiscardOption : PerspectiveOption;

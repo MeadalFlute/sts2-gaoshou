@@ -14,7 +14,8 @@ namespace Gaoshou.Cards;
 
 // 爆发：技能（普通）。耗 0 能量 1 辉星。
 // 流转（颜色与上一张牌完全不同）：获得 1(2) 点能量。
-// 奇迹（非回合开始抽牌进入手牌）：获得 2(3) 点辉星。
+// 奇迹（非回合开始抽牌进入手牌）：获得 2 点辉星。
+// 【2026-12-04 平衡】奇迹辉星 2(3) -> 2（升级只提升流转能量）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Burst : ModCardTemplate
 {
@@ -71,8 +72,7 @@ public sealed class Burst : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        // 能量 1 -> 2、辉星 2 -> 3。
+        // 能量 1 -> 2（辉星固定 2，不再随升级提高）。
         DynamicVars.GetRequired<EnergyVar>("Energy").UpgradeValueBy(1);
-        DynamicVars.GetRequired<StarsVar>("Stars").UpgradeValueBy(1);
     }
 }

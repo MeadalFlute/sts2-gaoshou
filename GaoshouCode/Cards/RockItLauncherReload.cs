@@ -16,8 +16,9 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace Gaoshou.Cards;
 
 // 垃圾喷射器-装填：技能（稀有）。耗 2 能量 0 辉星。消耗。
-// 效果：将**所有「临时牌」打出并消耗**；每以此法消耗一张，获得 5(6) 点格挡；
-//       将一张「垃圾喷射器」加入你的手牌，其攻击次数 = 本次消耗的临时牌数量。
+// 效果：将**所有「临时牌」打出并消耗**；每消耗一张，获得 5(7) 点格挡；
+//       将一张「垃圾喷射器」（**恒定非升级版**）加入你的手牌，其攻击次数 = 本次消耗的临时牌数量。
+// 【2026-12-09 重做】升级收益由「格挡 5->6 + 生成的喷射器升级」改为「格挡 5->7」，生成的喷射器不再升级。
 //
 // 「临时牌」的判定（【2026-09-29 修正】）：**本 mod 的权威定义 = 局内生成、不属于牌组**
 //   ⇒ `card.DeckVersion == null`（见 Powers/ThisHandyPower.cs:28-29 的注释与判定）。
@@ -49,12 +50,12 @@ public sealed class RockItLauncherReload : ModCardTemplate
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
         HoverTipFactory.FromKeyword(GaoshouKeyword.Temporary),
-        HoverTipFactory.FromCard<RockItLauncher>(IsUpgraded),
+        HoverTipFactory.FromCard<RockItLauncher>(),
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        // 每以此法消耗一张临时牌获得的格挡（5 -> 6）。
+        // 每消耗一张临时牌获得的格挡（5 -> 7）。
         new BlockVar("BlockPer", 5m, ValueProp.Move),
         // 配对编号的存储位（生成喷射器时与它写同一个数；卡面不引用，所以不显示）。
         ModCardVars.Int("PairId", 0),
@@ -178,10 +179,7 @@ public sealed class RockItLauncherReload : ModCardTemplate
         var launcher = Owner.Creature.CombatState?.CreateCard(ModelDb.Card<RockItLauncher>(), Owner);
         if (launcher != null)
         {
-            // 升级态传递（照 Cards/LossAversion.cs:62-63 的写法）：本卡升级后，生成的喷射器也应是升级版。
-            if (IsUpgraded)
-                CardCmd.Upgrade(launcher);
-
+            // 升级态**不再传递**：无论本卡是否升级，生成的都只是普通「垃圾喷射器」。
             var pairId = NextPairId();
             DynamicVars.GetRequired<IntVar>("PairId").BaseValue = pairId;
             launcher.DynamicVars.GetRequired<IntVar>("PairId").BaseValue = pairId;
@@ -194,7 +192,7 @@ public sealed class RockItLauncherReload : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<BlockVar>("BlockPer").UpgradeValueBy(1);   // 5 -> 6
+        DynamicVars.GetRequired<BlockVar>("BlockPer").UpgradeValueBy(2);   // 5 -> 7
     }
 
     // 本场战斗内递增的配对编号（与 Cards/DualSMG.cs:134-138 同一做法：两端在同一出牌点各自 +1，结果一致；

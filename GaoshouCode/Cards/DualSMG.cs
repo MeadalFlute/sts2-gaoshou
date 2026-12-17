@@ -106,9 +106,10 @@ public sealed class DualSMG : ModCardTemplate
         await PlayOnce(choiceContext, cardPlay);
 
         // 风暴（能量、辉星）：当前能量>=EnergyStorm 且 辉星>=StarsStorm 才重复打出一次。
+        // 【2026-12-13】额外那一次先播重放动画（与增幅共用同一套演出，见 GaoshouKeywordMechanics）。
         if (Owner.PlayerCombatState!.Energy >= (int)DynamicVars.GetRequired<EnergyVar>("EnergyStorm").BaseValue
             && Owner.PlayerCombatState.Stars >= (int)DynamicVars.GetRequired<StarsVar>("StarsStorm").BaseValue)
-            await PlayOnce(choiceContext, cardPlay);
+            await this.ReplayWithAnimAsync(choiceContext, ctx => PlayOnce(ctx, cardPlay));
 
         // 仅在现有装弹数量不足时生成一张装弹（装弹本身不可升级）。
         if (ShouldGenerateReload())

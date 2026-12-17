@@ -12,8 +12,9 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 混乱打击：攻击（普通）。耗 2 能量 0 辉星（升级后次数 4->5，伤害不变）。
-// 对随机敌人造成 4(5) 次 3 点伤害。词条：幻影1。
+// 混乱打击：攻击（普通）。耗 2 能量 0 辉星（升级后次数 3->4，伤害不变）。
+// 对随机敌人造成 3(4) 次 4 点伤害。词条：幻影1。
+// 【2026-12-09 削弱】3 点伤害 4(5) 次 -> 4 点伤害 3(4) 次（总伤害 12(15) -> 12(16)，降低攻击次数）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class ChaosStrike : ModCardTemplate
 {
@@ -38,8 +39,8 @@ public sealed class ChaosStrike : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(3m, ValueProp.Move),
-        ModCardVars.Int("Times", 4),
+        new DamageVar(4m, ValueProp.Move),
+        ModCardVars.Int("Times", 3),
         ModCardVars.Int("PhantomCount", 1),   // 幻影n：数量内联写进卡面描述
     ];
 
@@ -61,6 +62,6 @@ public sealed class ChaosStrike : ModCardTemplate
 
     protected override void OnUpgrade()
     {
-        DynamicVars.GetRequired<IntVar>("Times").UpgradeValueBy(1); // 4 -> 5（伤害不变）
+        DynamicVars.GetRequired<IntVar>("Times").UpgradeValueBy(1); // 3 -> 4（伤害不变）
     }
 }

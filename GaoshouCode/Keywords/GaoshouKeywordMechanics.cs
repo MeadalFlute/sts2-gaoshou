@@ -4,6 +4,8 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
@@ -20,9 +22,75 @@ namespace Gaoshou.Keywords;
 // （card.Owner.RunState.Rng.CombatCardGeneration），不要再用本地 Random.Shared。
 public static class GaoshouKeywordMechanics
 {
+    // ───────────────────── 重放演出（2026-12-13 新增） ─────────────────────
+    //
+    // 【需求】增幅 / 风暴触发时，除了静默多结算一次，还要像原版「重放」那样**再播一次出牌动画**。
+    //
+    // 【做法：只借演出，不借结算】
+    //   原版的重放演出就是 `NCard.AnimMultiCardPlay()` —— 见反编译 `CardModel.OnPlayWrapper` 的
+    //   `for (i = 0; i < playCount; i++)` 循环：`else if (i > 0) await nCard.AnimMultiCardPlay();`
+    //   （淡出 → `UpdateVisuals(PileType.Play)` → 从下方 250px 缩放弹回，并等 0.4~0.5s）。
+    //   我们**只调这个方法**，效果仍由我们自己的 `mainOnce` 代码重放。
+    //
+    // 【为什么不用 BaseReplayCount（用户点名的红线）】
+    //   `BaseReplayCount` 是"让引擎自己多跑一遍 OnPlay"：必须在 OnPlay **之前**定好值
+    //   （引擎在 `GeneratePlayCount()` 里读它，之后才进循环）。而我们的增幅/风暴要**在 OnPlay 内部**
+    //   才知道要不要重放（增幅要等弃牌结果、风暴要读打出后的当前资源）⇒ 只能在 OnPlay 里改它。
+    //   那正是用户禁止的写法：牌在 OnPlay 中改变自己会卡结算，且多人两端 playCount 不一致 ⇒ 数据不同步 ✗
+    //   所以这里**完全不碰** BaseReplayCount / ExtraReplayThisTurn，只复用那一段纯视觉的动画 ✓
+    //
+    // 【安全性】纯表现层：
+    //   * `NCard.FindOnTable` 在自动打出 / 远端客户端 / TestMode 下返回 null ⇒ 静默跳过，行为与改造前一致；
+    //   * 动画内部有 `Cmd.CustomScaledWait(..., _cts.Token)`，战斗结束取消时可能抛 ⇒ 这里兜住；
+    //   * 任何失败都只记一条日志，绝不影响结算（音效/动画永远不许拖累游戏流程）。
+
+    /// <summary>
+    /// 播一次「这张牌又打了一遍」的演出（= 原版重放动画）。找不到卡牌节点就静默跳过。
+    /// </summary>
+    public static async Task PlayReplayAnimAsync(CardModel card)
+    {
+        // 能力牌的重放演出在原版里是"卡牌飞向能力栏"（CardModel.PlayPowerCardFlyVfx，private 调不到），
+        // 不是 AnimMultiCardPlay ⇒ 能力牌直接跳过，免得用错动画（目前没有带增幅/风暴的能力牌）。
+        if (card.Type == CardType.Power)
+            return;
+
+        try
+        {
+            var nCard = NCard.FindOnTable(card);
+            if (nCard == null)
+                return;
+
+            await nCard.AnimMultiCardPlay();
+        }
+        catch (System.Exception e)
+        {
+            if (!_replayAnimWarned)
+            {
+                _replayAnimWarned = true;
+                Entry.Logger.Warn($"[ReplayAnim] 重放演出跳过（已忽略）: {e.Message}");
+            }
+        }
+    }
+
+    private static bool _replayAnimWarned;
+
+    /// <summary>
+    /// **带演出的一次重放**：先播"再打一次"的动画，再执行 <paramref name="mainOnce" />。
+    /// 增幅的每一次重放、风暴的额外那一次，都走这里 —— 保证"看得见的重放"和"真的重放"一一对应。
+    /// </summary>
+    public static async Task ReplayWithAnimAsync(
+        this ModCardTemplate card,
+        PlayerChoiceContext choiceContext,
+        Func<PlayerChoiceContext, Task> mainOnce)
+    {
+        await PlayReplayAnimAsync(card);
+        await mainOnce(choiceContext);
+    }
+
     /// <summary>
     /// 增幅：弃置手牌中最多 <paramref name="maxDiscard" /> 张，然后按实际弃置数重放本卡效果
     /// （通过 <paramref name="mainOnce" /> 重放主效果；纯代码重放，多人两端一致，避免 BaseReplayCount 反序列化分歧）。
+    /// 【2026-12-13】每次重放前先播一次重放动画（见 <see cref="PlayReplayAnimAsync" />）。
     /// </summary>
     public static async Task AmplifyAsync(
         this ModCardTemplate card,
@@ -84,8 +152,9 @@ public static class GaoshouKeywordMechanics
             discardedCount++;
         }
 
+        // 【2026-12-13】每一次重放前先播"再打一次"的动画 —— 与下面的实际重放严格一一对应。
         for (var i = 0; i < discardedCount; i++)
-            await mainOnce(choiceContext);
+            await card.ReplayWithAnimAsync(choiceContext, mainOnce);
 
         if (diag > 0)
             Diag($"[AmplifyDiag] #{diag} discarded={discardedCount} replays={discardedCount}");

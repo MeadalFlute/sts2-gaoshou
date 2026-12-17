@@ -15,7 +15,8 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 招架（Parrys，避免与原版 Parry 重名）：技能（罕见）。耗 0 能量 2 辉星。
+// 招架（卡面英文名 Parrying，避免与原版 Parry 重名——美化 mod 按卡面英文名检索，不按内部 id）：
+// 技能（罕见）。耗 0 能量 2 辉星。类名保持 Parrys 是为了不改立绘文件名 images/cards/Parrys.png。
 // 获得 2(3) 层临时敏捷。奇迹（非回合开始抽牌进入手牌）：击晕一名意图为攻击的敌人。消耗（升级后移除）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Parrys : ModCardTemplate

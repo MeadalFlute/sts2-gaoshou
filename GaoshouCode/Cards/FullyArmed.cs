@@ -8,6 +8,7 @@ using Gaoshou.Characters;
 using Gaoshou.Keywords;
 using Gaoshou.Powers;
 using STS2RitsuLib.Cards.DynamicVars;
+using STS2RitsuLib.Cards.FreePlay;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -62,7 +63,45 @@ public sealed class FullyArmed : ModCardTemplate
 
         // 复制品加入**抽牌堆**（随机位置；用 PreviewCardPileAdd 让玩家看到它进了哪个牌堆）。
         var copy = CreateClone();
+        InheritFreePlay(copy);
         CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Draw, Owner, CardPilePosition.Random));
+    }
+
+    /// <summary>
+    /// 让复制品继承本体的"免费打出"状态（只看**卡本身**的费用，不看这一次出牌是否被自动打出）。
+    ///
+    /// 为什么克隆不够：免费在本作里有两种落法，都会在"时间"上掉链子 ——
+    /// 1. 费用被压到 0（<c>SetToFreeThisTurn()</c> / <c>SetUntilPlayed(0)</c>）：
+    ///    克隆确实复制到了费用修正，但"本回合"那种在回合末就被 <c>EndOfTurnCleanup</c> 清掉，
+    ///    复制品在抽牌堆里躺到下回合抽到就已经不免费了（玩家实测："有时"继承、"有时"不继承）。
+    /// 2. 次级资源（辉星）免费标记：<c>MarkCardFreeNextPlay</c> 只是 RitsuLib 的注册表标记，
+    ///    **不改能量费用**（见下），克隆虽会带走它，但同样只有"本回合"有效期。
+    ///
+    /// ⚠️ 自动打出（十三幺等）**故意不继承**：那是"这一次出牌"的免费，不是这张牌的状态；
+    /// 复制品是一张新牌，没理由跟着免一次。
+    ///
+    /// 所以这里按卡实例的状态补成"**直到打出**免费"：复制品进抽牌堆后，无论本回合还是以后抽到都能免费打出。
+    /// </summary>
+    private void InheritFreePlay(CardModel copy)
+    {
+        // 能量费用被压到 0（Canonical > 0 排除"本来就不要能量"的牌，免得白加修正）。
+        var freeEnergy = EnergyCost.GetWithModifiers(CostModifiers.Local) == 0 && EnergyCost.Canonical > 0;
+        // 辉星费用被压到 0（BaseStarCost > 0 同理）。
+        var freeStars = CurrentStarCost == 0 && BaseStarCost > 0;
+        // RitsuLib 的"下一次打出免费"标记（只作用于次级资源结算，见 MarkCardFreeNextPlay 说明）。
+        var freeByBinding = FreePlayBindingRegistry.IsCardFreeForUpcomingPlay(this);
+
+        if (!freeEnergy && !freeStars && !freeByBinding)
+            return;
+
+        if (freeEnergy || freeByBinding)
+            copy.EnergyCost.SetUntilPlayed(0);
+
+        if (freeStars || freeByBinding)
+            copy.SetStarCostUntilPlayed(0);
+
+        if (freeByBinding)
+            FreePlayBindingRegistry.MarkCardFreeNextPlay(copy);
     }
 
     protected override void OnUpgrade()

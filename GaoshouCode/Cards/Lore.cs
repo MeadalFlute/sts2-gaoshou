@@ -18,6 +18,7 @@ namespace Gaoshou.Cards;
 // 传说：技能（稀有）。耗 2 能量。从三张其他角色的稀有牌中选择一张结算，重复 2(3) 次。消耗。
 // 实现（参考原版 Splash）：每轮给 3 张随机"其他角色卡池"稀有牌，玩家选一张，
 // 获得其免费临时复制品（打出后即消失）。
+// 【2026-12-09 削弱】选项不再升级；重复次数 3 固定 -> 2(3)（升级改为 +1 次）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Lore : ModCardTemplate
 {
@@ -39,7 +40,7 @@ public sealed class Lore : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        ModCardVars.Int("Times", 3),
+        ModCardVars.Int("Times", 2),
     ];
 
     public Lore() : base(BaseEnergyCost, CardKind, CardRarityValue, CardTarget, ShowInCardLibrary)
@@ -60,7 +61,7 @@ public sealed class Lore : ModCardTemplate
     }
 
     // 从三张其他角色的稀有牌中选一张（Splash 同款管线）。
-    // 升级（传说+）：先升级所有选项再展示，选择预览即显示“升级过的”稀有牌（参考 Splash）。
+    // 【2026-12-09】选项不再升级：升级收益改为「重复次数 +1」，见 OnUpgrade。
     private async Task<CardModel?> RollAndChooseOnce(PlayerChoiceContext choiceContext)
     {
         var pools = Owner.UnlockState.CharacterCardPools.ToList();
@@ -79,17 +80,12 @@ public sealed class Lore : ModCardTemplate
         if (options.Count == 0)
             return null;
 
-        // 升级：让选择界面的预览显示升级版（升级在展示前完成）。
-        if (IsUpgraded)
-            foreach (var o in options)
-                CardCmd.Upgrade(o);
-
         return await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, canSkip: true);
     }
 
     protected override void OnUpgrade()
     {
-        // 升级：三张选择均改为"升级过的"稀有牌（次数保持）。
-        // 注：Times 基础/升级与描述“重复 2(3) 次”存在出入，见代码规范清单【Lore】。
+        // 升级：重复次数 2 -> 3（选项不再升级）。
+        DynamicVars.GetRequired<IntVar>("Times").UpgradeValueBy(1);
     }
 }

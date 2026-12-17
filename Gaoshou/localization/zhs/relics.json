@@ -18,7 +18,7 @@
   "GAOSHOU_RELIC_SANDEVISTAN.description": "每当你即将失去[gold]临时力量[/gold]或[gold]临时敏捷[/gold]时，仅失去1层，然后失去1点生命。",
   "GAOSHOU_RELIC_SANDEVISTAN.flavor": "这玩意肯定不是二手货。",
   "GAOSHOU_RELIC_MARTIAL_ARTS_MANUAL.title": "武林秘籍",
-  "GAOSHOU_RELIC_MARTIAL_ARTS_MANUAL.description": "每当你消耗{Energy:energyIcons()}时，获得1层[gold]临时敏捷[/gold]。每当你消耗{Stars:starIcons()}时，获得1层[gold]临时力量[/gold]。",
+  "GAOSHOU_RELIC_MARTIAL_ARTS_MANUAL.description": "每当你消耗{Energy:energyIcons()}时，获得1点[gold]临时敏捷[/gold]。每当你消耗{Stars:starIcons()}时，获得1点[gold]临时力量[/gold]。",
   "GAOSHOU_RELIC_MARTIAL_ARTS_MANUAL.flavor": "神挡杀佛，佛挡杀神！",
   "GAOSHOU_RELIC_BATTLE_PASS.title": "战斗通行证",
   "GAOSHOU_RELIC_BATTLE_PASS.description": "每场战斗结束后，失去15[gold]金币[/gold]，获得一组额外的卡牌奖励。",

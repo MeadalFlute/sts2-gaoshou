@@ -428,7 +428,13 @@ public sealed class SetAoeAttackStylePatch : IPatchMethod
         new(typeof(AttackCommand), nameof(AttackCommand.Execute)),
     ];
 
-    public static void Prefix(AttackCommand __instance) => GaoshouAttackStyle.Enter(__instance);
+    public static void Prefix(AttackCommand __instance)
+    {
+        GaoshouAttackStyle.Enter(__instance);
+        // 「双持冲锋枪」的枪声按**一梭子一声**（= 每条攻击命令一次）播，不是每段一声。
+        // 放在 Enter 之后无所谓（它自己判 CardPlay.Card is DualSMG，不看会话状态）。
+        Audio.GaoshouAttackSfx.PlayForVolley(__instance);
+    }
 
     public static void Postfix(AttackCommand __instance, ref Task<AttackCommand> __result)
     {

@@ -11,7 +11,7 @@ using STS2RitsuLib.Scaffolding.Content;
 
 namespace Gaoshou.Cards;
 
-// 小石头：技能（无色衍生）。耗 0 能量 0 辉星。获得 1 能量、抽 1(2) 张牌。消耗。
+// 小石头：技能（无色衍生）。耗 0 能量 0 辉星。获得 1 能量、抽 1 张牌。消耗、限制（升级后移除限制）。
 [RegisterCard(typeof(TokenCardPool))]
 public sealed class LittleStone : ModCardTemplate, Gaoshou.Keywords.IWasteCard
 {
@@ -51,6 +51,7 @@ public sealed class LittleStone : ModCardTemplate, Gaoshou.Keywords.IWasteCard
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Cards.UpgradeValueBy(1);   // 1 -> 2
+        // 【2026-12-10 调整】升级由「多抽一张牌」改为「移除限制」（抽牌数固定 1，消耗保留）。
+        RemoveKeyword(GaoshouKeyword.Limited);
     }
 }
