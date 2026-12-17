@@ -1,53 +1,102 @@
-[中文](../README.md) | EN
+# Gaoshou · 高手
 
-# Gaoshou — A Slay the Spire 2 Character Mod
+[中文](README.md) | [English](README-EN.md)
 
-> **⚠️ Work in Progress**: Still in **active development** — expect bugs, and **balance is very much subject to change**. Feedback and ideas are more than welcome.
+A character mod for **[Slay the Spire 2](https://store.steampowered.com/app/2868840/Slay_the_Spire_2/)**. It brings Gaoshou, the deadpan angler from *Diceomancer*, up the Spire with his own card pool, relics, potions, events, and a notebook full of keywords.
 
-## What's This?
+> **Work in progress**: the mod is in active development. Expect bugs, and card balance is still being tuned. Feedback and ideas are welcome.
 
-"Gaoshou" (a.k.a. "The Pro") is a character mod for **[Slay the Spire 2](https://store.steampowered.com/app/2868840/Slay_the_Spire_2/)**, built on the **RitsuLib 0.5.x** framework. It adds:
+**Get it:** [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3794146241) · **Feedback:** [GitHub Issues](https://github.com/MeadalFlute/sts2-gaoshou/issues)
 
-- A brand-new character with their own card pool, relics and buffs
-- **92 cards** in total: 4 starters · 19/20 commons · 30/35 uncommons · 24/25 rares · 2/2 ancient-exclusives · 1/5 Multiplayers · 11 signature "Junk" tokens · 1 generated card
-- A dual-resource economy + card-color **Flow** system
-- Plenty of custom keywords and buffs
-- A full set of stylized card art
-- Crisp, readable descriptions with keyword tooltips
-- Character model is regent, cause idk how to create a character model, and I think regent is much better than a standing picture.
+![Gaoshou](./ReadmeImage/Workshop/ENG/cover.png)
 
-## How to Play (The Vibes)
+## Current version
 
-Play as a day-one Slayer. Facing Antonio's relentless walls of bullshit and his *impeccable* number design, you whip out this thunder of a mod and yell: **"I'm done playing vanilla, Antonio!"**
+| Item | Value |
+| --- | --- |
+| Mod version | 1.4.26 (the source of truth is `Gaoshou.json`) |
+| Game version | public-beta 0.115.0 |
+| Required dependency | RitsuLib 0.6.16 |
+| Multiplayer | Supported |
 
-- Your starter relic lets you convert **Energy ↔ Stars** mid-combat for nice profits.
-- Draft carefully, pick your colors, and let cards **flow** through your hand — finish fights swift and stylish.
-- Time your plays to trigger **Storm** and seize game-changing turns.
-- Transform, generate, retain, draw — chain **Miracles** in a dazzling one-turn show.
-- ~~Struggle in multiplayer.~~
-- Learn misty Chinese characters(NOT, just kidding.)
-- Savor the quirky design touches, then come file a *Future* — add your own, and let's ascend(?) together LOL
-- And much more! Get it on the Workshop right now!
+## Before you climb
 
-![Flavor Rune Dome.png](ReadmeImage/风味圆顶_EN_ver.png)
+1. Subscribe to and enable this mod on the Steam Workshop.
+2. Subscribe to and enable its required dependency, [RitsuLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3747602295).
+3. This mod is built for **public-beta 0.115.0**. On the stable branch, also subscribe to [CVC: Cross-Version Compatibility Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3783150604). Load CVC before Gaoshou, select Gaoshou in CVC's General settings, then fully restart the game. CVC cannot fix every compatibility issue.
 
-## Structure
+## What's in the mod
 
+- **A new character, Gaoshou**: his own card pool, relics, potions, and powers. Multiplayer supported.
+- **91 cards plus 15 generated cards**, including 11 signature Waste cards. Every card is illustrated.
+- **Energy and Stars**: pay for many cards with Stars in addition to Energy. Play with the order and colors of your cards to trigger **Flow** and find different lines in the same hand.
+- **Keyword mechanics**: Flow, Kick, Miracle, Phantom, Storm, Rebound and more. **Storm** looks at your resources after the play; **Miracle** cares how the card reached your hand.
+- **Relics and events**: 8 exclusive relics and the starter relic Master's Amulet; 10 custom events, each with its own toggle. You can also disable selected base-game events to keep the event pool the same size.
+- **Easy to pick up**: a paged in-game tutorial, keyword tooltips, and hand highlights. Many cards also carry a short flavor line, shown in hover tips outside combat.
+- **Art and sound**: layered card art with animated color, attack sound effects and replay animations. Under Gaoshou: The Pro → Card Appearance you can make card frames follow each card's color or use the theme gold.
+
+### Keywords at a glance
+
+| Keyword | Effect |
+| --- | --- |
+| Flow | If this card shares no color with the last card played, trigger its extra effect. The first card played in each combat also counts. |
+| Kick n | Discard up to n cards from your hand. For each card actually discarded, resolve this card's effect one extra time. |
+| Miracle | If this card was not automatically drawn at the start of this turn, trigger its extra effect. |
+| Phantom n | After playing, add n monochromatic Exhaust copies that cost 1 less to your hand. The copies cannot create further copies and do not return to your hand after being played. |
+| Storm (condition) | After playing, if your current Energy or Stars meet the condition on the card, resolve its effect one extra time. |
+| Rebound | Return this card to your hand after playing it. |
+| Temporary | A card temporarily added during combat. |
+| Hoard | At end of turn, retain up to n cards, then lose stacks equal to the number actually retained. |
+| Bonus n | When drawn, draw n extra cards. |
+| Virtue | When played, gain 1 Energy and draw 1 card. |
+| Limited | Each turn, you can only play 1 Limited card. |
+
+> Keyword texts follow the in-game hover tips and `Gaoshou/localization/eng/card_keywords.json`; numbers and balance may change at any time.
+
+## Repository layout
+
+The repository root is the [Godot](https://godotengine.org/) / .NET project; source and resources live together.
+
+| Path | Contents |
+| --- | --- |
+| `GaoshouCode/` | C# sources: `Cards/`, `Relics/`, `Powers/`, `Events/`, `Potions/`, `Keywords/`, `Patches/`, `Tutorial/`, `Art/`, `Audio/`, `Characters/` |
+| `Gaoshou/` | Godot resources: `images/` (card art, layered portraits, …), `audio/`, `localization/`, `scenes/`, `shaders/` |
+| `ReadmeImage/` | Promotional images and GIFs used by the README and the Workshop page |
+| `Gaoshou.csproj` | Project file (Godot.NET.Sdk 4.5.1, target framework net9.0) |
+| `Gaoshou.json` | Release manifest: version, dependencies, `min_game_version` |
+| `Directory.Build.props` | Game reference baseline (`GaoshouGameVersion`) |
+| `export_presets.cfg` | PCK export preset, including the packaging rules for layered portraits and sound effects |
+| `.github/` | `workflows/release.yml` release pipeline and issue templates |
+| `LICENSE.md` | Code license and asset copyright notice |
+
+Localization lives under `Gaoshou/localization/`: identically named JSON files under `zhs/` and `eng/` must have the same key sets, and so must `tutorial/zhs.json` and `tutorial/eng.json`. Do not redefine vanilla keywords such as `EXHAUST` or `INNATE`.
+
+## Building from source
+
+Prerequisites: Windows, the .NET 9 SDK, Godot 4.5.1 (Mono) with export templates — or let MSBuild use the NuGet reference packages so no local game install is needed.
+
+```powershell
+# Restore and compile against NuGet reference packages; no PCK export, no deployment
+dotnet build Gaoshou.csproj -c Release -p:UseSts2RefLib=true -p:RunPckExport=false -p:CopyModOnBuild=false
 ```
-GaoshouCode/   C# sources (cards / relics / powers / patches)
-Gaoshou/       resource root (localization, images, scenes)
-```
+
+A full local build loads the game assemblies from your own game install; the workspace-level `Build.ps1` used for day-to-day local builds is not part of this repository. Releases are built and uploaded by the [Release to Steam Workshop](.github/workflows/release.yml) workflow when a `v*` tag is pushed. The `main` branch targets the game's public-beta branch and `release` targets the stable branch; the manifest's `version`, `min_game_version`, and dependency versions must match the branch, as enforced by the workflow.
+
+## Development & feedback
+
+- Found a bug? File it through the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md). Please include your game version, mod version, steps to reproduce, and a log if possible. For multiplayer issues, tell us whether you hosted or joined.
+- Card ideas, balance suggestions, events, or potions? Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
+- Pull requests are welcome. Keep one commit focused on one change, and check that the `eng` and `zhs` key sets still match after touching localization.
 
 ## Credits
 
-- **Assets**: Card art & icons are extracted from **[Diceomancer](https://store.steampowered.com/app/2501600/_/)**. **All rights to the assets belong to their original creators**; this project is a fan rework for learning purposes only.
+- **Assets**: card art, icons, and some sound effects come from **[Diceomancer](https://store.steampowered.com/app/2501600/_/)**. All rights to the assets belong to their original creators; this project is a fan-made character adaptation for learning purposes only.
 - **AssetRipper**: asset extraction — https://github.com/AssetRipper/AssetRipper
-- **RitsuLib**: the mod framework — https://github.com/Ritsu-Ritsu/RitsuLib
-- **LexNinja2**: framework & card-pool injection references — https://github.com/Flimsyyy/LexNinja2
-- **Well Laid Plans Multiplayer**: multiplayer patch references — https://github.com/Redem714233/WellLaidPlansMultiplayer
+- **RitsuLib**: modding framework — https://github.com/Ritsu-Ritsu/RitsuLib
+- **LexNinja2**: reference for the mod framework and card-pool integration — https://github.com/Flimsyyy/LexNinja2
+- **Well Laid Plans Multiplayer**: reference for the multiplayer patch — https://github.com/Redem714233/WellLaidPlansMultiplayer
 
-## Feedback
+## License
 
-- 🐛 Found a bug? File it via the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md).
-- 💡 Got an idea? Throw it in via the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
-- ⚖️ Balance opinions? They belong in feature requests too.
+- **Code**: [CC BY-NC-SA 4.0](LICENSE.md) (Attribution–NonCommercial–ShareAlike).
+- **Assets**: card art, icons, and sound effects taken from Diceomancer are **not** covered by the code license; they belong to their respective creators.
