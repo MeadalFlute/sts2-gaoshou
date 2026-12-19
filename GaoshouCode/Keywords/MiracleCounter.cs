@@ -102,6 +102,9 @@ public sealed class MiracleCounter : HookedSingletonModel
             return false;
         if (!card.Keywords.Contains(GaoshouKeyword.Miracle))
             return false;
+        // 武学宗师：本回合前 N 张流转/奇迹牌固定触发奇迹（见 GrandMasterTracker）。
+        if (GrandMasterTracker.IsForced(card))
+            return true;
         return !_turnStartDrawn.Contains(card);
     }
 

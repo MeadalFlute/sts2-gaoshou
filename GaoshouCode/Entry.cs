@@ -190,14 +190,17 @@ public partial class Entry
         // 悬浮提示过多（例如 RitsuLib「显示卡牌来源」多出一条）时原版会把提示折列并把整列甩到屏幕左侧外；
         // 这里在 NHoverTipSet._Process 后置里改回单列并等比缩放贴合视口，再按卡牌位置重新摆放。
         patcher.RegisterPatch<HoverTipOverflowPatch>();
-        // AoE 横扫动画：在 AttackCommand.Execute 前缀里判定"这次打的是不是全体"，
-        // 给视觉状态机在「横扫 / 挥拳」之间选路（**本模组补丁必须在这里显式注册，
-        // 只写 IPatchMethod 类是不会被挂上的** —— 2026-09-24 就因为这个，横扫一次都没触发过）。
-        patcher.RegisterPatch<SetAoeAttackStylePatch>();
-        // 「连续攻击」循环动画：把游戏算出的**实际段数**（Hook.ModifyAttackHitCount）抄一份，
-        // 让视觉状态机能区分"多段连击"与"单击"，从而决定是否进 atk_loop 视频循环。
-        // 同样是 Postfix 纯旁路读取，不改游戏返回值 ✓。
+        // 武学宗师能力图标计数器显示为「剩余/层数」：在 NPower.RefreshAmount 后置里仅对该能力追加 "/层数"。
+        patcher.RegisterPatch<PowerAmountFractionPatch>();
+        // 武学宗师强制触发的牌：去向固定为手牌，优先于怀旧 / 弹回 / 腐化等原版能力（与能力获得顺序无关）。
+        patcher.RegisterPatch<GrandMasterResultLocationPriorityPatch>();
+        // 武学宗师强制就绪的手牌：ShouldGlowGold 返回 true（原版自己 AnimShow，随后高光配色补丁定成黄色），
+        // 并在卡牌右上角显示武学宗师 buff 图标（自动避开薄荷尖塔 Minty Spire 的遗物标记）。
+        patcher.RegisterPatch<GrandMasterGlowGatePatch>();
+        patcher.RegisterPatch<GrandMasterHandBadgePatch>();
+        // 枪声按整梭播放；动画按实际段数播放，伤害结算时补齐缺失的触发。
         patcher.RegisterPatch<RecordAttackHitCountPatch>();
+        patcher.RegisterPatch<RecordAttackHitSettledPatch>();
         // 【2026-09-29】多人面板里"铁甲战士的阴影"清理：原版 multiplayer_player_state / remote_lobby_player
         // 场景把铁甲战士头像（以及 energy_ironclad）烘进场景当默认值，原版只覆盖头像本体 ⇒ 残留一层。
         // 这条 Postfix 在两个界面构建/刷新后遍历子树，把"路径含原版角色 id"的节点换掉或隐藏（仅限我们自己的角色面板 ✓）。
@@ -212,15 +215,6 @@ public partial class Entry
         patcher.RegisterPatch<BestiaryCharacterIconDisplaySizePatch>();
         LogMissingOptionalTargets(CharacterIconDisplaySizePatch.GetTargets(), nameof(CharacterIconDisplaySizePatch));
         LogMissingOptionalTargets(BestiaryCharacterIconDisplaySizePatch.GetTargets(), nameof(BestiaryCharacterIconDisplaySizePatch));
-        // 「连续攻击」循环的收尾计时器要按**每段命中**重置，而"每段"只有 TriggerAnim 能提供
-        //（ModifyAttackHitCount 在命中循环之外、每张牌只调一次 ✗）⇒ 额外挂这条纯旁路通知。
-        patcher.RegisterPatch<RecordAttackTriggerPatch>();
-        // ⚠️ 上面那条只给到"**出拳开始**"（TriggerAnim 是每段开头、且本身 async，Postfix 看不到 await 完成），
-        // 于是收拳计时器是**从出拳开始**起算的，比"这一拳打完"早了半段动画 ⇒
-        // 实机症状"打完之后依旧会回到 stance"（末段在动画走完前就被 GuardEnd 收拳）。
-        // 这条挂在 AddResultsInternal（每段命中循环的最后一句，实参里带着 await CreatureCmd.Damage(...)）
-        // ⇒ Postfix 在**伤害已经结算完**之后才触发，正好是"这一拳真的打完了"这一时刻 ✓。
-        patcher.RegisterPatch<RecordAttackHitSettledPatch>();
         // 假商人事件房（原版 FAKE_MERCHANT）的 %CharacterContainer 是 **scale=1.75**（商店是 1），
         // 因为原版那里塞的是战斗小人（自带 0.29），而 RitsuLib 塞的是商人节点（自带 0.47 基准 +
         // 我们的 ShopStyle 0.68）⇒ 会被再放大 1.75 倍、顶部出屏。这条按容器缩放反算 1/k 兜住。

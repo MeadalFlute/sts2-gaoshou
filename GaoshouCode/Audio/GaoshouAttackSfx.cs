@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Gaoshou.Cards;
 using Gaoshou.Characters;
 using Gaoshou.Patches;
-using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace Gaoshou.Audio;
@@ -44,7 +42,7 @@ public static class GaoshouAttackSfx
     /// <summary>挥刀（AoE 横扫）。</summary>
     private const string Slash = "slash";
 
-    /// <summary>连续射击（双持冲锋枪）。**一梭子一声**，不是每段一声（见 <see cref="PlayForVolley" />）。</summary>
+    /// <summary>连续射击（双持冲锋枪）。一梭子一声。</summary>
     private const string Auto = "auto";
 
     private static readonly Dictionary<string, AudioStream[]> Pools = new(StringComparer.Ordinal);
@@ -62,7 +60,7 @@ public static class GaoshouAttackSfx
     /// 游戏每段命中都会 <c>TriggerAnim(creature, "Attack", …)</c>（见 <c>AttackCommand.Execute</c> 的命中循环），
     /// 这里就播一声。只认「玩家 + 高手角色 + Attack」—— 与 <see cref="GaoshouVanillaSfxGate" /> 静音原版的条件一致。
     ///
-    /// 「双持冲锋枪」不走这条路（<see cref="PlayForVolley" /> 一梭子一声），否则 4 段会叠 4 声枪响。
+    /// 双枪只在每条攻击命令的第一次触发时播整梭音效。
     /// </summary>
     public static void PlayForTrigger(Creature? creature, string? triggerName)
     {
@@ -72,37 +70,21 @@ public static class GaoshouAttackSfx
             return;
         if (creature.Player?.Character is not GaoshouCharacter)
             return;
-        if (GaoshouAttackStyle.IsDualSmg)
-            return;   // 连发枪械按"一梭子"播，见 PlayForVolley
+        if (GaoshouAttackStyle.CurrentPlayback is { IsDualSmg: true } volley)
+        {
+            if (!volley.SoundPlayed)
+            {
+                volley.SoundPlayed = true;
+                Play(Auto);
+            }
+            return;
+        }
 
         Play(CategoryForCurrentAttack());
     }
 
     /// <summary>
-    /// 「双持冲锋枪」的**一梭子**：每条 <c>AttackCommand</c>（= 对每个敌人一轮连射）响一次。
-    ///
-    /// 【为什么不是每段一声】库里没有能挂在每 hit 上的枪声 —— 468 / 347 是**多发连着的整段爆发**，
-    /// 103 / 106 / 149 是单发但 1.1s 长尾的"大动静"。4 段各播一次只会糊成一片。
-    /// 一梭子一声既保住了"连发"的手感，也不会互相盖住。
-    ///
-    /// 判据用 <c>CardPlay.Card is DualSMG</c> 而不是会话状态：嵌套命令（反伤 / 亡语打出来的攻击）
-    /// 的 <c>CardPlay</c> 不是这张牌，自然不会误播。
-    /// </summary>
-    public static void PlayForVolley(AttackCommand? command)
-    {
-        if (command?.CardPlay?.Card is not DualSMG)
-            return;
-        if (command.Attacker is not { IsPlayer: true } attacker)
-            return;
-        if (attacker.Player?.Character is not GaoshouCharacter)
-            return;
-
-        Play(Auto);
-    }
-
-    /// <summary>
-    /// 当前这一段的音效类别 —— **直接照抄动画风格**（<see cref="GaoshouAttackStyle" /> 在
-    /// <c>AttackCommand.Execute</c> 的 Prefix 里就已经判定好了，命中循环内读到的一定是本次攻击的值）。
+    /// 逐段音效和动画共用 ModifyAttackHitCount 时记录的攻击命令。
     /// </summary>
     private static string CategoryForCurrentAttack()
         => GaoshouAttackStyle.IsAoe ? Slash : Punch;

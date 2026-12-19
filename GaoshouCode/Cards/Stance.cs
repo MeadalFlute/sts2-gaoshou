@@ -19,6 +19,8 @@ namespace Gaoshou.Cards;
 //   * 立即获得的辉星固定 2（不再随升级变化）；
 //   * 下回合的辉星走原版 StarNextTurnPower，基础 2、升级 +1 -> 3；
 //   * 临时敏捷保持 2、费用保持 1。
+// 【2026-12-18 平衡（1.4.27）】
+//   * 立即获得的辉星 2 -> 1
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class Stance : ModCardTemplate
 {
@@ -41,7 +43,7 @@ public sealed class Stance : ModCardTemplate
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        ModCardVars.Stars("Stars", 2),               // 立即获得的 2 辉星（固定值，不随升级变化）
+        ModCardVars.Stars("Stars", 1),               // 立即获得的 1 辉星（固定值，不随升级变化）
         ModCardVars.Power<StarNextTurnPower>(2m),    // 下回合获得的 2(3) 辉星
         ModCardVars.Int("TempDexterity", 2),
     ];

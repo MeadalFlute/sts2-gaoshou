@@ -95,6 +95,9 @@ public sealed class GaoshouFlowTracker : HookedSingletonModel
     {
         if (!card.Keywords.Contains(GaoshouKeyword.Flow))
             return false;
+        // 武学宗师：本回合前 N 张流转/奇迹牌固定触发流转（见 GrandMasterTracker）。
+        if (GrandMasterTracker.IsForced(card))
+            return true;
         if (card.Owner == null)
             return false;
 

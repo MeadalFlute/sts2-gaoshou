@@ -35,6 +35,12 @@ public sealed class GaoshouGlowColorPatch : IPatchMethod
     /// <summary>流转与奇迹**同时**就绪：品红（与蓝/橙都拉得开，辨识度最高）。</summary>
     public static readonly Color BothColor = new(1f, 115 / 255f, 217 / 255f, 0.98f);
 
+    /// <summary>
+    /// 武学宗师强制就绪（本回合剩余名额内、会被强制触发流转/奇迹）：黄色。
+    /// 取原版金色高光 NCardHighlight.gold 的同色值，与流转蓝 / 奇迹橙 / 双就绪品红都区分得开。
+    /// </summary>
+    public static readonly Color GrandMasterColor = new(1f, 0.784f, 0f, 0.98f);
+
     public static string PatchId => "gaoshou_glow_color";
 
     public static string Description => "flow/miracle ready hand highlights use the mod's own single colors";
@@ -84,7 +90,9 @@ public sealed class GaoshouGlowColorPatch : IPatchMethod
 
         var flow = GaoshouFlowTracker.IsFlowGlowReady(card);
         var miracle = MiracleCounter.IsMiracleGlowReady(card);
-        if (!flow && !miracle)
+        // 武学宗师强制就绪：黄色高光优先于流转蓝 / 奇迹橙（同时右上角会显示武学宗师 buff 图标）。
+        var grandMaster = GrandMasterTracker.IsHandForcedReady(card);
+        if (!flow && !miracle && !grandMaster)
             return;
 
         var highlight = cardNode!.CardHighlight;
@@ -92,13 +100,16 @@ public sealed class GaoshouGlowColorPatch : IPatchMethod
             return;
 
         // 注意：不要在这里再调 AnimShow() —— 原版同一次 UpdateCard 里已经因为它 ShouldGlowGold 为真而
-        // AnimShow 过了，重复调用会 kill+重启 tween，看起来会抖一下。
-        highlight.Modulate = (flow, miracle) switch
-        {
-            (true, true) => BothColor,
-            (true, false) => FlowColor,
-            _ => MiracleColor,
-        };
+        // AnimShow 过了（武学宗师强制就绪由 GrandMasterGlowGatePatch 让 ShouldGlowGold 返回 true），
+        // 重复调用会 kill+重启 tween，看起来会抖一下。
+        highlight.Modulate = grandMaster
+            ? GrandMasterColor
+            : (flow, miracle) switch
+            {
+                (true, true) => BothColor,
+                (true, false) => FlowColor,
+                _ => MiracleColor,
+            };
     }
 }
 

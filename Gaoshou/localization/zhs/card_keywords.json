@@ -1,6 +1,6 @@
 {
   "GAOSHOU_KEYWORD_FLOW.title": "流转",
-  "GAOSHOU_KEYWORD_FLOW.description": "若这张牌的颜色与上一张打出的牌[gold]完全不同[/gold]，则触发其额外效果。本场战斗中打出的第一张牌也视为满足此条件。",
+  "GAOSHOU_KEYWORD_FLOW.description": "若这张牌的颜色与上一张打出的牌[gold]完全不同[/gold]，则触发其额外效果。",
   "GAOSHOU_KEYWORD_AMPLIFY.title": "增幅n",
   "GAOSHOU_KEYWORD_AMPLIFY.description": "从你的[gold]手牌[/gold]中丢弃最多n张牌，每丢弃1张，额外结算一次此牌的效果。",
   "GAOSHOU_KEYWORD_MIRACLE.title": "奇迹",
@@ -8,7 +8,7 @@
   "GAOSHOU_KEYWORD_PHANTOM.title": "幻影n",
   "GAOSHOU_KEYWORD_PHANTOM.description": "打出后，将n张耗能减少{energyPrefix:energyIcons(1)}的单色[gold]消耗[/gold]复制品加入你的[gold]手牌[/gold]。\n这些复制品不会再生成新的复制品，也不会在打出后回到手牌。",
   "GAOSHOU_KEYWORD_STORM.title": "风暴（条件）：",
-  "GAOSHOU_KEYWORD_STORM.description": "打出后，若你当前的{energyPrefix:energyIcons(1)}、[img]res://images/packed/sprite_fonts/star_icon.png[/img]满足牌面标注的条件，则额外结算一次此牌的效果。",
+  "GAOSHOU_KEYWORD_STORM.description": "打出后，若你当前的{energyPrefix:energyIcons(1)}[img]res://images/packed/sprite_fonts/star_icon.png[/img]满足牌面标注的条件，则额外结算一次此牌的效果。",
   "GAOSHOU_KEYWORD_ECHO.title": "回响",
   "GAOSHOU_KEYWORD_ECHO.description": "打出后回到手牌。",
   "GAOSHOU_KEYWORD_TEMPORARY.title": "临时",

@@ -17,6 +17,7 @@ namespace Gaoshou.Cards;
 // 对所有敌人造成 8 点伤害；流转（颜色与上一张牌完全不同）再打一次；奇迹（非回合初抽牌进手）再打一次。
 // 三段条件各自独立，所以最多 3 段（8×3），用一次 AttackCommand 的 WithHitCount 表现多段。
 // 奇巧（原版 Sly）：被从手牌弃掉时会自动打出，于是"被弃掉"也能吃到基础那一段。
+// 【2026-12-19 平衡（1.4.28）】颜色属性 红蓝（RedBlue）-> 蓝紫（BluePurple）。
 [RegisterCard(typeof(GaoshouCardPool))]
 public sealed class DrunkenFist : ModCardTemplate
 {
@@ -26,7 +27,7 @@ public sealed class DrunkenFist : ModCardTemplate
     private const TargetType CardTarget = TargetType.AllEnemies;
     private const bool ShowInCardLibrary = true;
 
-    public GaoshouCardColor CardColor => GaoshouCardColor.RedBlue;
+    public GaoshouCardColor CardColor => GaoshouCardColor.BluePurple;
 
     public override CardAssetProfile AssetProfile => new(
         PortraitPath: $"{Entry.ResPath}/images/cards/{GetType().Name}.png");
