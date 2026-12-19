@@ -31,6 +31,16 @@ release/
 *.log
 crashdumps/
 
+# ---- Local backups & patch leftovers ----
+*.bak
+*.bak_*
+*.backup
+*.orig
+*.rej
+*~
+__bak_*
+backups/
+
 # ---- Asset pipeline workspace (optional, dev-only) ----
 # 若不想把素材提取/渲染工作区上传，取消下面两行的注释：
 # _workspace/
